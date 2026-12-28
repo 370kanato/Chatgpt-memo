@@ -99,3 +99,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - User reconfirmed that the test4 installation opens Minecraft normally and that Hello MOD is active in the built-in Mod Menu.
 - Treat this as confirmation of the device milestone above; do not imply that the WASM package runtime or player/world APIs are working.
 - Immediate engineering priority: continue from the existing package v2 work by auditing the current PR #8 implementation and selecting the next smallest end-to-end feature that advances safe third-party package installation. Prefer completing the in-app package import/removal flow and its tests before selecting/integrating a WASM runtime. Do not trigger an IPA build until the source/CI checks and package-artifact review justify it.
+
+
+## Next implementation branch and integration finding (2026-12-28)
+- Created implementation branch `feature/bemod-package-import-20261228` from PR #8 head `d95c9a83e2e37b97982d443da92b0d9663619b16`.
+- Code audit finding: `ModMenuOverlay.swift` only discovers and displays installed v2 packages; `ModMenuView.swift` has no `.bemod` file-import or remove controls.
+- Important build constraint: the IPA ModMenu workflow manually compiles `InstallableModPackageInspector.swift` and `InstallableModPackageStore.swift`, but intentionally omits `InstallableModArchiveInstaller.swift` and `InstallableModPackageStoreArchiveSupport.swift` because the embedded framework build does not currently link ZIPFoundation. Therefore adding a SwiftUI file picker alone would not make package installation work.
+- First task on the new branch: design and implement a reproducible iOS arm64 link/build path for ZIPFoundation + the archive installer in the embedded ModMenu framework, with CI checks. Only after that should the file importer and safe package removal UI be wired into the Mod Menu. Keep the import flow disabled or absent until the complete path builds and tests.
