@@ -170,3 +170,12 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - This aligns archive snapshot, staging, extraction, cleanup, and final move operations with the same FileManager instance used by the store. Source change only; no test/build success is claimed yet.
 - CI queue issue: the Actions listing shows older PR run #94 still queued for commit `2716de184943a802842a2b9e4d3b363dd1b59c6f`; runs #97/#98 were cancelled, and no successful run currently validates the new head `48711d223417c1d9bcbfcebd2f86e90ace9eacf4`. Do not mistake a cancelled or older run for validation.
 - Next: inspect run #94/job state and workflow concurrency; add/adjust focused tests for the injected installer path if needed, then obtain a passing run for the latest head before building an IPA.
+
+
+## Injected FileManager regression test (2026-12-28, continued)
+- Added commit `f0b514e92873db9a5d4828376cd87348d7df8894` on `feature/bemod-package-import-20261228`.
+- Updated the successful archive-install test to create the package archive and destination using a separately instantiated `FileManager()`, then pass that same instance into `InstallableModArchiveInstaller.install`. The test checks manifest identity and installed payload/manifest existence.
+- This is a regression test for the FileManager injection path; it has not yet executed successfully in CI.
+- PR #9 remains draft and unmerged. Its latest head is `f0b514e92873db9a5d4828376cd87348d7df8894`.
+- Latest Actions listing: PR run #103 (ID `52271106417`) is queued for the new head; push run #102 (ID `52271101022`) is pending. Earlier runs #94/#101 were queued/cancelled on older SHAs and do not validate this test commit.
+- Next: inspect #103/#102 job state and final logs; if the test or iOS arm64 link fails, fix the underlying issue before creating an IPA.
