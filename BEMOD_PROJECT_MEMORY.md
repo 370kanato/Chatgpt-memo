@@ -249,3 +249,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - New PR workflow run #125, ID `52285405936`, targets exact head `d18628f66ae1f9a5d5922c60a8d538c9949699fc`.
 - At latest poll, Apple toolchain confirmation passed and full Swift package tests were in progress. ModMenu framework link and later provenance/artifact checks had not run yet.
 - Keep PR #9 draft/unmerged and do not build an IPA until this exact head has a successful complete CI run and matching artifacts/provenance are verified.
+
+
+## Second linker-path correction (2026-12-28)
+- PR run #125 (`d18628f`) passed Swift tests, packager syntax, and Bootstrap build/package but still failed ModMenu final link with `ld: framework 'Compression' not found`.
+- Reordering `-F` alone did not fix it. Workflow now explicitly checks for `$SDK/System/Library/Frameworks/Compression.framework`, passes the SDK framework directory directly to ld using `-Xlinker -F -Xlinker`, and passes the SDK root via `-Xlinker -syslibroot -Xlinker`.
+- The workflow source was checked after editing to confirm valid separate shell lines. Latest exact head is `9bac7fae43dfe44a1a3603b3fa2e54fcc01ea03e`. This is not yet CI-verified.
+- PR #9 remains draft/unmerged. No IPA from this branch has been built.
