@@ -1,0 +1,90 @@
+# BeMod iOS Minecraft project memory
+
+Last updated: 2026-12-28 (JST)
+
+## Purpose
+Build BeMod, an iOS Minecraft Bedrock MOD loader/manager for iPhone, with a built-in Mod Menu and a path toward user-installable third-party MOD packages. The long-term goal is a distributable, beginner-friendly tool and SDK, not just a one-off test IPA.
+
+## User environment
+- iPhone 16e, iOS 27.2.1
+- SideStore and a-Shell available
+- The user keeps the Minecraft IPA and build artifacts in a-Shell `~/Documents`.
+- Preserve the original Minecraft IPA and existing test IPAs. Never overwrite them.
+
+## Latest device milestone (2026-12-28)
+- Built `Minecraft_BeMod_test4_diagnostic.ipa` from the original Minecraft IPA plus Bootstrap, ModMenu, and HelloMod frameworks.
+- Packager reported `RESULT=PASS`, `BOOTSTRAP_LOAD_COMMAND=inserted`, `EMBEDDED=BedrockBootstrap.framework,BedrockModMenu.framework`, `EMBEDDED_NATIVE_MODS=1`, `LOAD_ORDER_IDS=org.bedrockios.hellomod`, and `ORIGINAL=UNCHANGED`.
+- IPA size was 709,084,821 bytes. ZIP CRC test returned `None`.
+- Verified the following paths exist inside `Payload/minecraftpe.app/`:
+  - `Frameworks/BedrockBootstrap.framework/BedrockBootstrap`
+  - `Frameworks/BedrockModMenu.framework/BedrockModMenu`
+  - `Frameworks/HelloMod.framework/HelloMod`
+  - `Frameworks/HelloMod.framework/mod.json`
+  - `BedrockIOSMods/load-order.txt`
+- User signed/installed test4 through SideStore and confirmed Minecraft opens normally.
+- User then confirmed Hello MOD is active in the built-in Mod Menu after launch.
+- This is a device-verified milestone for the bootstrap/framework loader and HelloMod lifecycle. Do not overstate it as proof of player/world/gameplay APIs or arbitrary third-party MOD execution.
+
+## Existing earlier verification
+A prior test IPA showed:
+```
+Active now
+1
+Inactive
+Native MODs
+Hello MOD (diagnostic)
+org.bedrockios.hellomod
+Version 0.2.0
+Enable next launch
+```
+After a full exit and relaunch, HelloMod stayed enabled. Diagnostics showed:
+```
+load callback reached
+enable callback reached
+load callback reached
+enable callback reached
+```
+This proves HelloMod load/enable callbacks ran; it does not establish why two callback pairs appeared.
+
+## Architecture direction
+- Native advanced MODs: pre-bundled Frameworks in the IPA; new native code requires rebuilding/re-signing/reinstalling. Do not dynamically load downloaded arbitrary Mach-O/Framework payloads.
+- Normal post-install MOD packages: planned WASM modules executed by a pre-bundled interpreter/runtime with explicit allowlisted host imports/capabilities; resource-only packages are data. WASM execution is not yet implemented.
+- No WASI arbitrary filesystem/network by default.
+- iOS executable-code and App Review constraints must be considered; do not promise App Store approval or arbitrary downloaded native-code execution.
+
+## Package format / installer work (PR #8, draft)
+Repo: https://github.com/370kanato/Bedrock-iOS-ModLauncher
+- Draft PR #7: https://github.com/370kanato/Bedrock-iOS-ModLauncher/pull/7 — architecture proposal, not merged.
+- Draft PR #8: https://github.com/370kanato/Bedrock-iOS-ModLauncher/pull/8 — installable package v2 validation/store work, not merged.
+- PR #8 head branch: `audit/installable-mod-packages-20261228`
+- Latest known commit: `d95c9a83e2e37b97982d443da92b0d9663619b16`
+- Latest known GitHub Actions run #74 succeeded at that commit: https://github.com/370kanato/Bedrock-iOS-ModLauncher/actions/runs/52254210732
+- Implemented: strict v2 manifest inspection, safe ZIP preflight/extraction, package store/listing, and Mod Menu installed-package listing.
+- Not yet implemented/device tested: in-game file-picker import and removal UI.
+- WASM is inspected but not executed; no runtime selected/integrated.
+- Native Framework packages remain a separate pre-bundled IPA/re-sign path.
+- Do not merge PR #7/#8 until reviewed and appropriately validated.
+
+## Current functional gaps
+The current native API is minimal/draft:
+- logging
+- get_game_version (currently returns NULL)
+- get_mod_data_directory
+Not yet implemented: player/world/entity/tick/render/game-thread dispatch APIs.
+Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-like schematic support, gameplay hooks, or arbitrary third-party MOD execution.
+
+## Product requirements
+- Built-in Mod Menu by default.
+- Third-party MOD import, enable/disable, update, and removal with beginner-friendly UX.
+- Broad SDK/API for MOD developers.
+- Java-like F3 debug overlay.
+- Entity culling and performance/FPS improvements.
+- Litematica-like schematic import (.litematic), materials list, transform/rotate/mirror/move, ghost preview, world comparison, guided placement.
+- Gameplay MODs (e.g. Fly) after safe and stable game APIs exist.
+
+## Working rules
+- Distinguish completed, pending, and unverified. Never claim device-tested functionality without evidence.
+- Minimize unnecessary GitHub Actions runs; inspect code and run tests before expensive builds.
+- Do not build a new IPA until code/CI/artifact checks are complete.
+- Preserve original IPA and existing test2/test3/test4 files.
+- User prefers direct progress on GitHub/code and concise Japanese updates.
