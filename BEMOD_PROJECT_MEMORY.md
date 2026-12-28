@@ -224,3 +224,9 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Added deferred cleanup for `.incoming-<UUID>` package-store staging directories so a failure between archive extraction and final versioned move cannot leave hidden orphaned package data. Commit: `d42a1edff48f7dd49716ba0737b5b3a9dff0a685`.
 - Added `testArchiveStoreInstallAndDuplicateCleanup` to exercise the public ZIP-backed package-store install path, package discovery, duplicate rejection, and absence of leftover `.incoming` directories. Commit: `b8647368437561ccaa58ff3d9fbc4d267c458392`.
 - Latest PR #9 head at this note: `91a26366317c9a26896d7f453b3a66abb43f919d`. PR remains draft/unmerged. An older PR run for head `b86473684375` was in progress at `swift test`; the base workflow push run for `f1aa80a00fe0` was pending. Wait for a PR run that includes the linker-path fix and the new package-store test. No IPA from PR #9 has been built or device-tested.
+
+## Test assertion correction after latest CI failure (2026-12-28, 20:22 JST)
+- PR #9 CI run `52283825383` (testing the earlier package-store regression-test commit) failed during `swift test`. The log confirms the iOS ModMenu source compilation completed, but a test assertion attempted `InstalledModPackage.id`, a nonexistent member.
+- Corrected `Tests/BedrockModCoreTests/InstallableModPackageStoreTests.swift` to assert `store.installedPackages().map { $0.manifest.id }` instead.
+- Fix committed on `feature/bemod-package-import-20261228` as `2c6dbcd913cd77e71340c40e95209cab48d7e8b9`.
+- The next PR workflow run for this exact head has not yet appeared in the latest Actions listing. Base audit workflow run `52283889945` remains in progress. The assertion correction is committed but not yet CI-verified; keep PR #9 draft/unmerged and do not build an IPA until a green run validates the latest head.
