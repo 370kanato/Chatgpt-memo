@@ -230,3 +230,9 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Corrected `Tests/BedrockModCoreTests/InstallableModPackageStoreTests.swift` to assert `store.installedPackages().map { $0.manifest.id }` instead.
 - Fix committed on `feature/bemod-package-import-20261228` as `2c6dbcd913cd77e71340c40e95209cab48d7e8b9`.
 - The next PR workflow run for this exact head has not yet appeared in the latest Actions listing. Base audit workflow run `52283889945` remains in progress. The assertion correction is committed but not yet CI-verified; keep PR #9 draft/unmerged and do not build an IPA until a green run validates the latest head.
+
+## Latest-head CI progress (2026-12-28, 20:2x JST)
+- PR #9 latest head is `2c6dbcd913cd77e71340c40e95209cab48d7e8b9`; run #52284531157 is a pull_request run for that exact SHA (run #124).
+- Full Swift package tests passed, the on-device IPA packager syntax validation passed, and the shared Bootstrap framework build and packaging passed.
+- At the latest poll, the IPA-embeddable BedrockModMenu framework build was in progress; subsequent invariant checks, HelloMod build, archive/provenance verification, and artifact uploads were still pending.
+- The PR remains open, draft, and unmerged. Do not build an IPA or claim device validation until all latest-head CI steps pass and artifact provenance/checksums are verified.
