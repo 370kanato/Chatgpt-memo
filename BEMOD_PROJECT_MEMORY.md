@@ -142,3 +142,13 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - This is a source-level optimization only. No successful workflow run is associated with the latest head, and no new IPA has been built or device-tested.
 - PR #9 remains open as a draft and unmerged: https://github.com/370kanato/Bedrock-iOS-ModLauncher/pull/9
 - CI investigation: the base branch `audit/installable-mod-packages-20261228` workflow has `workflow_dispatch` and `push` triggers only; it does not contain the `pull_request` trigger added on the feature branch. GitHub reports no `pull_request` or `push` run for the latest source commit. The PR-trigger edit on the head branch alone therefore did not establish CI execution. This is a workflow configuration issue to resolve before any IPA build.
+
+
+## Package-store consistency fix (2026-12-28, continued)
+- Reviewed the latest PR #9 package-store code while CI Run #94 was still pending.
+- Found a dependency-injection inconsistency: `InstallableModPackageStore` accepted a `FileManager` instance for discovery/removal, but its ZIP archive installation extension independently used `FileManager.default`. This could make tests/custom store instances operate on different filesystem contexts.
+- Fixed on `feature/bemod-package-import-20261228`:
+  - `2a65b325c22fa9722d84a73ef9ff95ce3917ea60`: made the store's injected `fileManager` module-visible for its extension.
+  - `a9de10c96bb01b1c30b484623555679778ccc925`: archive install now uses the same injected `fileManager` instance for root creation, package directory creation, duplicate checks, moves, and cleanup.
+- The change is source-reviewed but not yet CI-verified. No workflow run was returned for the latest commit under either `push` or `pull_request` event lookup. Existing Run #94 (commit `2716de184943a802842a2b9e4d3b363dd1b59c6f`) was pending when checked; its jobs endpoint returned no jobs yet.
+- Next: check Actions status/trigger behavior for the new head, then run/re-run validation only after confirming the workflow is correctly configured. Review installer cleanup/atomicity and add focused tests before IPA packaging.
