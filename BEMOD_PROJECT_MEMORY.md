@@ -188,3 +188,16 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Current PR #9 head: `ad737b80072f0048b49ec7b6dc7c05b2ecfac4eb`.
 - New push Actions run ID `52272214277` targets commit `3fa2e725aad4f4162deb5a6671cc304831e37ded`; it was pending/queued and returned no jobs at last check. Thus the docs/README changes are not yet CI-validated. Previous runs #102/#103 were cancelled; do not count them as validation.
 - Environment gaps explicitly identified: no committed SwiftPM lockfile yet; GitHub Actions dependencies use mutable major tags rather than full SHA pins; CI does not produce a final Minecraft IPA; no automated end-to-end iPhone lane. Next hardening work should address dependency resolution and action pinning carefully, then pass latest-head CI before any new IPA build.
+
+
+## Environment hardening follow-up (2026-12-28, later)
+- Committed `Package.resolved` on implementation branch `feature/bemod-package-import-20261228` at commit `8922823bd76f00c2f393cd4678aa95ed1118faee`, pinning ZIPFoundation 0.9.21 to revision `e7048f0569f0ba37df26f8357f560b9d25e9a284`. CI now runs `swift package resolve` and checks that it does not modify the committed lockfile.
+- Pinned GitHub Actions:
+  - `actions/checkout` -> `11d5960a326750d5838078e36cf38b85af677262` (v4 tag target checked via GitHub API).
+  - `actions/upload-artifact` -> `ea165f8d65b6e75b540449e92b4886f43607fa02` (v4 tag target checked via GitHub API).
+- Found and diagnosed the previous PR #9 CI failure (run ID `52272232364`): manual iOS BedrockModMenu compilation omitted source files `ModArchivePreflight.swift` and `ZIPCentralDirectoryPreflight.swift`, causing unresolved type errors from `InstallableModArchiveInstaller.swift`.
+- Added both files to the manual framework compile list in commit `e741c8a151ff666a227f7c74f412e34b8c6bf069`. Updated the workflow on both feature and base branches.
+- Reduced duplicate Actions runs by removing feature-branch push triggers; feature changes should be validated through PR events. Base audit branch pushes and manual dispatch remain enabled. Feature workflow commit `8e8438abd198109741759b63d8f4d0f851e65c1e`; base workflow commit `61c757e6d26f7dd577e58d63400cd5b4fe6a992c`.
+- Updated environment guide at commit `7664adf98b8c4d3da75769af71bbad9c3fd1b6d4`.
+- PR #9 latest head is `7664adf98b8c4d3da75769af71bbad9c3fd1b6d4`, still draft/unmerged. Latest base-branch workflow run ID `52282968536` was pending when checked. The previous failure is diagnosed and source fix is committed, but the fix has NOT yet passed CI. No IPA built/device tested from this head.
+- Next: wait for base workflow run `52282968536`, then inspect a PR run against the latest head and fix remaining failures. Specifically verify SwiftPM accepts the committed lockfile and that manual framework build links ZIP preflight sources. Do not build an IPA before latest-head CI passes.
