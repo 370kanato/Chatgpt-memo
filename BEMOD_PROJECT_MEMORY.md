@@ -263,3 +263,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Latest workflow commit: 2e0ac6f6e1f9e4157e1bd1685c8dd3da3fe4c4a3.
 - Latest run #129 (ID 52288160214) was queued at last poll. Earlier run #126 on SHA 33ad700... passed Swift package tests and IPA packager syntax, and was building Bootstrap; it does not validate the current workflow revision.
 - PR #9 remains draft/unmerged. Do not package an IPA until the latest exact head completes all CI steps, and verify framework artifacts, SHA-256 checksums, and BUILD-PROVENANCE commit/run IDs. Device-side .bemod import/removal remains unverified.
+
+## ModMenu CI diagnostic instrumentation (2026-12-28, continued)
+- Latest PR #9 workflow run #130 (ID `52288160214`) targets commit `2e0ac6f6e1f9e4157e1bd1685c8dd3da3fe4c4a3`. Swift package tests, packager syntax validation, Bootstrap build, and Bootstrap ZIP packaging passed. The ModMenu framework build step failed; all later invariant, HelloMod, provenance, and artifact steps were skipped.
+- The downloaded job log did not expose a compiler/linker diagnostic or identify the exact failing shell command; it ended with process exit code 1 after the ModMenu build step's script. Therefore do not claim the Compression linker issue is fixed or assign a specific root cause yet.
+- Added explicit framework-path preflight checks, a Bash ERR trap with failing line/exit status, verbose Swift driver output (`swiftc -v`), and stage markers around the final ModMenu compile/link in commit `ab79d87da3c250c18e0ebc36bf1b39af01f9e325`.
+- New PR #9 run #131 (ID `52295181960`) targets this exact head and was queued at the latest poll: https://github.com/370kanato/Bedrock-iOS-ModLauncher/actions/runs/52295181960
+- PR #9 remains open/draft/unmerged. No IPA has been built from PR #9. Next: inspect run #131's diagnostic output and fix the exact failing command; only proceed to IPA after all build, invariant, artifact, provenance, and checksum checks pass.
