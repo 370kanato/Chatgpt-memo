@@ -106,3 +106,9 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Code audit finding: `ModMenuOverlay.swift` only discovers and displays installed v2 packages; `ModMenuView.swift` has no `.bemod` file-import or remove controls.
 - Important build constraint: the IPA ModMenu workflow manually compiles `InstallableModPackageInspector.swift` and `InstallableModPackageStore.swift`, but intentionally omits `InstallableModArchiveInstaller.swift` and `InstallableModPackageStoreArchiveSupport.swift` because the embedded framework build does not currently link ZIPFoundation. Therefore adding a SwiftUI file picker alone would not make package installation work.
 - First task on the new branch: design and implement a reproducible iOS arm64 link/build path for ZIPFoundation + the archive installer in the embedded ModMenu framework, with CI checks. Only after that should the file importer and safe package removal UI be wired into the Mod Menu. Keep the import flow disabled or absent until the complete path builds and tests.
+
+
+## Implementation work started (2026-12-28)
+- On `feature/bemod-package-import-20261228`, updated `.github/workflows/build-hello-mod.yml` to compile the pinned ZIPFoundation source for iOS arm64, compile the v2 archive installer/store extension into BedrockModCore, and link ZIPFoundation + Apple Compression into the IPA-embeddable ModMenu framework.
+- Added `feature/**` to the workflow push branch filter. The GitHub Actions run list showed no run for the workflow-file update commits, so this integration is UNVERIFIED and must not be treated as a passing build. Before proceeding to UI wiring or building an IPA, obtain an actual CI build result and fix any compiler/linker errors.
+- Current branch head at time of note: `48caf465b44a75db5176d35a0304173b2b596447`.
