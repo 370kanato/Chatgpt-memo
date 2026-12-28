@@ -121,3 +121,17 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - This is source-level UI work only; no iOS build or device validation has yet been performed for this commit.
 - A fetch of workflow runs for this commit with event=push returned no associated run. CI status for this new UI commit is therefore not established.
 - Next: verify workflow execution and compile/link behavior, then wire safe `.bemod` import/removal UI. Keep package runtime status explicit: packages are validated/stored but not executable yet.
+
+
+## Package management UI implementation (2026-12-28)
+- Feature branch `feature/bemod-package-import-20261228` now contains:
+  - `0fbef97e41e15047cce6827f2355d9f867ba9b5f`: searchable Mod Menu now includes .bemod file importer and package removal confirmation UI. Archive work runs in detached tasks to avoid blocking the UI thread; package status explicitly says runtime execution is unavailable.
+  - `201281ab2da45860cdf226899ad874e12571a1ee`: passes import/removal actions through the presentation adapter.
+  - `2a7c98b2a6b6a8546e3f4eb00072e99367b93388`: connects file import/removal to `InstallableModPackageStore`, including security-scoped file access for the selected archive.
+  - `4bd433353d46fe7ed3705a3bb5e455a57af43ee2`: validates package ID/version as safe single path components before removal.
+  - `7b103dbd03faac6140fd79f0c8f85fbecc8fffd6`: adds a regression test for removal path traversal.
+  - `ff91c6b19e6f95b510c318cefc479f5c6ccc4b83`: adds pull_request workflow trigger for PRs targeting audit branches.
+- Draft PR #9: https://github.com/370kanato/Bedrock-iOS-ModLauncher/pull/9 (head feature branch, base audit/installable-mod-packages-20261228).
+- The pull_request workflow run lookup returned no run at the time of this note. CI is NOT yet verified; inspect Actions status and fix any build/test issues before creating IPA.
+- Package import/removal UI is source-implemented but not yet compiled on iOS or device-tested. WASM execution, external package activation, gameplay APIs, and runtime sandboxing remain unimplemented.
+- Performance note: package archive install/removal work is moved off the SwiftUI task; initial package discovery in `ModMenuOverlay.openMenu` is still synchronous and should be moved off the main thread before treating menu-open performance as complete.
