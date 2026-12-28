@@ -159,3 +159,14 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Run #95 was pending at the latest check; its jobs endpoint had not populated yet. The older Run #94 targets `2716de184943a802842a2b9e4d3b363dd1b59c6f` and is not sufficient to validate the subsequent FileManager consistency fix.
 - Two push-triggered runs for the two rapid commits were cancelled by workflow concurrency; the PR-triggered Run #95 is the relevant validation run for the latest head.
 - Next: poll Run #95, inspect full job/step result, and address any failures. Do not package an IPA until the latest-head CI passes.
+
+
+## Installer FileManager injection fix and CI queue (2026-12-28, continued)
+- Continued the code review rather than waiting idle for Actions.
+- Found that `InstallableModArchiveInstaller.install` still hard-coded `FileManager.default`, even after the package-store extension was updated to use the store's injected manager. This left the installer staging/snapshot/extraction operations outside the same dependency-injection context.
+- Fixed on `feature/bemod-package-import-20261228`:
+  - `7319768ef4f1b9e0212291f1d2bf6dea3794ca8d`: added a source-compatible `fileManager: FileManager = .default` parameter to `InstallableModArchiveInstaller.install` and removed its internal hard-coded manager.
+  - `48711d223417c1d9bcbfcebd2f86e90ace9eacf4`: passed the package store's injected manager through to the archive installer.
+- This aligns archive snapshot, staging, extraction, cleanup, and final move operations with the same FileManager instance used by the store. Source change only; no test/build success is claimed yet.
+- CI queue issue: the Actions listing shows older PR run #94 still queued for commit `2716de184943a802842a2b9e4d3b363dd1b59c6f`; runs #97/#98 were cancelled, and no successful run currently validates the new head `48711d223417c1d9bcbfcebd2f86e90ace9eacf4`. Do not mistake a cancelled or older run for validation.
+- Next: inspect run #94/job state and workflow concurrency; add/adjust focused tests for the injected installer path if needed, then obtain a passing run for the latest head before building an IPA.
