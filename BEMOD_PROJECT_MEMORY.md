@@ -179,3 +179,12 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - PR #9 remains draft and unmerged. Its latest head is `f0b514e92873db9a5d4828376cd87348d7df8894`.
 - Latest Actions listing: PR run #103 (ID `52271106417`) is queued for the new head; push run #102 (ID `52271101022`) is pending. Earlier runs #94/#101 were queued/cancelled on older SHAs and do not validate this test commit.
 - Next: inspect #103/#102 job state and final logs; if the test or iOS arm64 link fails, fix the underlying issue before creating an IPA.
+
+
+## Development environment hardening (2026-12-28, continued)
+- Added `docs/DEVELOPMENT_ENVIRONMENT.md` to implementation branch `feature/bemod-package-import-20261228` (commit `3fa2e725aad4f4162deb5a6671cc304831e37ded`). It records the iPhone-only packaging lane, macOS/Xcode CI lane, baseline commands, artifact provenance/device validation gate, branch/change policy, and known reproducibility gaps.
+- Updated project README at commit `ad737b80072f0048b49ec7b6dc7c05b2ecfac4eb`: accurately records that device logs showed HelloMod registration plus load/enable callbacks; disable/unload and general game APIs remain unverified. Added link to the environment guide.
+- PR #9 was updated to include the environment contract and explicitly distinguish previous device-verified baseline from unvalidated new package import/removal code. PR remains draft and unmerged.
+- Current PR #9 head: `ad737b80072f0048b49ec7b6dc7c05b2ecfac4eb`.
+- New push Actions run ID `52272214277` targets commit `3fa2e725aad4f4162deb5a6671cc304831e37ded`; it was pending/queued and returned no jobs at last check. Thus the docs/README changes are not yet CI-validated. Previous runs #102/#103 were cancelled; do not count them as validation.
+- Environment gaps explicitly identified: no committed SwiftPM lockfile yet; GitHub Actions dependencies use mutable major tags rather than full SHA pins; CI does not produce a final Minecraft IPA; no automated end-to-end iPhone lane. Next hardening work should address dependency resolution and action pinning carefully, then pass latest-head CI before any new IPA build.
