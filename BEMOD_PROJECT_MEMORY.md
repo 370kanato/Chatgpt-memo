@@ -236,3 +236,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Full Swift package tests passed, the on-device IPA packager syntax validation passed, and the shared Bootstrap framework build and packaging passed.
 - At the latest poll, the IPA-embeddable BedrockModMenu framework build was in progress; subsequent invariant checks, HelloMod build, archive/provenance verification, and artifact uploads were still pending.
 - The PR remains open, draft, and unmerged. Do not build an IPA or claim device validation until all latest-head CI steps pass and artifact provenance/checksums are verified.
+
+
+## ModMenu linker search-path correction (2026-12-28)
+- Latest-head CI run `52284531157` passed Swift tests, packager syntax validation, and Bootstrap build/package, but failed at final ModMenu linking with `ld: framework 'Compression' not found`.
+- The final ModMenu `swiftc` command had two `-F` paths, with the iPhoneOS SDK frameworks path preceding the build-products path. Reordered them so `-F "$PRODUCTS"` comes first and `-F "$SDK/System/Library/Frameworks"` is last, ensuring the SDK Compression framework remains in the final framework search path.
+- Workflow fix committed on the feature branch as `d18628f66ae1f9a5d5922c60a8d538c9949699fc`. This is a reasoned, targeted correction, not yet CI-verified; wait for a green run on the new exact head.
+- PR #9 remains open/draft/unmerged; no IPA from this branch has been built.
