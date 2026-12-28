@@ -112,3 +112,12 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - On `feature/bemod-package-import-20261228`, updated `.github/workflows/build-hello-mod.yml` to compile the pinned ZIPFoundation source for iOS arm64, compile the v2 archive installer/store extension into BedrockModCore, and link ZIPFoundation + Apple Compression into the IPA-embeddable ModMenu framework.
 - Added `feature/**` to the workflow push branch filter. The GitHub Actions run list showed no run for the workflow-file update commits, so this integration is UNVERIFIED and must not be treated as a passing build. Before proceeding to UI wiring or building an IPA, obtain an actual CI build result and fix any compiler/linker errors.
 - Current branch head at time of note: `48caf465b44a75db5176d35a0304173b2b596447`.
+
+
+## Mod Menu UI optimization (2026-12-28)
+- On `feature/bemod-package-import-20261228`, commit `bc5e6908a34d78dc4e3a3bff0c55135c8588daec` updated `Sources/BedrockModMenu/ModMenuView.swift`.
+- Added native MOD/package search by display name or ID using SwiftUI searchable.
+- Reduced row density and metadata verbosity, added stable monospaced IDs/version presentation, explicit STORED status for packages, and compact summary counts.
+- This is source-level UI work only; no iOS build or device validation has yet been performed for this commit.
+- A fetch of workflow runs for this commit with event=push returned no associated run. CI status for this new UI commit is therefore not established.
+- Next: verify workflow execution and compile/link behavior, then wire safe `.bemod` import/removal UI. Keep package runtime status explicit: packages are validated/stored but not executable yet.
