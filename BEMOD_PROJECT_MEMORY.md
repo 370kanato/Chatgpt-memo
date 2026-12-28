@@ -135,3 +135,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - The pull_request workflow run lookup returned no run at the time of this note. CI is NOT yet verified; inspect Actions status and fix any build/test issues before creating IPA.
 - Package import/removal UI is source-implemented but not yet compiled on iOS or device-tested. WASM execution, external package activation, gameplay APIs, and runtime sandboxing remain unimplemented.
 - Performance note: package archive install/removal work is moved off the SwiftUI task; initial package discovery in `ModMenuOverlay.openMenu` is still synchronous and should be moved off the main thread before treating menu-open performance as complete.
+
+
+## Follow-up optimization (2026-12-28)
+- Commits `a21b1cf19317df4e645163b9b811af053c0f7459`, `244b4cd6e58d8bff27d8f4293de550fe01f3aade`, and `1b21e62929ea8a43b5ab2f424d1ad33c984543f1` on `feature/bemod-package-import-20261228` add an `onLoadPackages` callback and move installed-package discovery into a detached utility-priority task. The Mod Menu now presents a loading indicator while the store is scanned, instead of scanning and validating all stored packages synchronously in `ModMenuOverlay.openMenu`.
+- This is a source-level optimization only. No successful workflow run is associated with the latest head, and no new IPA has been built or device-tested.
+- PR #9 remains open as a draft and unmerged: https://github.com/370kanato/Bedrock-iOS-ModLauncher/pull/9
+- CI investigation: the base branch `audit/installable-mod-packages-20261228` workflow has `workflow_dispatch` and `push` triggers only; it does not contain the `pull_request` trigger added on the feature branch. GitHub reports no `pull_request` or `push` run for the latest source commit. The PR-trigger edit on the head branch alone therefore did not establish CI execution. This is a workflow configuration issue to resolve before any IPA build.
