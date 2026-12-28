@@ -243,3 +243,9 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - The final ModMenu `swiftc` command had two `-F` paths, with the iPhoneOS SDK frameworks path preceding the build-products path. Reordered them so `-F "$PRODUCTS"` comes first and `-F "$SDK/System/Library/Frameworks"` is last, ensuring the SDK Compression framework remains in the final framework search path.
 - Workflow fix committed on the feature branch as `d18628f66ae1f9a5d5922c60a8d538c9949699fc`. This is a reasoned, targeted correction, not yet CI-verified; wait for a green run on the new exact head.
 - PR #9 remains open/draft/unmerged; no IPA from this branch has been built.
+
+
+## Revalidation after ModMenu linker path fix (2026-12-28)
+- New PR workflow run #125, ID `52285405936`, targets exact head `d18628f66ae1f9a5d5922c60a8d538c9949699fc`.
+- At latest poll, Apple toolchain confirmation passed and full Swift package tests were in progress. ModMenu framework link and later provenance/artifact checks had not run yet.
+- Keep PR #9 draft/unmerged and do not build an IPA until this exact head has a successful complete CI run and matching artifacts/provenance are verified.
