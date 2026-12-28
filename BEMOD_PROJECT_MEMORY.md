@@ -256,3 +256,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Reordering `-F` alone did not fix it. Workflow now explicitly checks for `$SDK/System/Library/Frameworks/Compression.framework`, passes the SDK framework directory directly to ld using `-Xlinker -F -Xlinker`, and passes the SDK root via `-Xlinker -syslibroot -Xlinker`.
 - The workflow source was checked after editing to confirm valid separate shell lines. Latest exact head is `9bac7fae43dfe44a1a3603b3fa2e54fcc01ea03e`. This is not yet CI-verified.
 - PR #9 remains draft/unmerged. No IPA from this branch has been built.
+
+## Third linker-driver correction and CI queue handling (2026-12-28)
+- CI concurrency was changed to isolate runs by PR number/ref and cancel superseded runs only within that same PR/ref. This avoids a shared workflow concurrency group causing stale runs from other refs to block the current PR.
+- The previous direct-ld -F option was not enough to guarantee the Swift driver itself resolves the SDK framework. The final ModMenu swiftc invocation now also receives normal driver option -F "$COMPRESSION_FRAMEWORKS", while retaining explicit ld search-path and sysroot flags.
+- Latest workflow commit: 2e0ac6f6e1f9e4157e1bd1685c8dd3da3fe4c4a3.
+- Latest run #129 (ID 52288160214) was queued at last poll. Earlier run #126 on SHA 33ad700... passed Swift package tests and IPA packager syntax, and was building Bootstrap; it does not validate the current workflow revision.
+- PR #9 remains draft/unmerged. Do not package an IPA until the latest exact head completes all CI steps, and verify framework artifacts, SHA-256 checksums, and BUILD-PROVENANCE commit/run IDs. Device-side .bemod import/removal remains unverified.
