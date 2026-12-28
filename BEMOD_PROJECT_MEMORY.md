@@ -152,3 +152,10 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
   - `a9de10c96bb01b1c30b484623555679778ccc925`: archive install now uses the same injected `fileManager` instance for root creation, package directory creation, duplicate checks, moves, and cleanup.
 - The change is source-reviewed but not yet CI-verified. No workflow run was returned for the latest commit under either `push` or `pull_request` event lookup. Existing Run #94 (commit `2716de184943a802842a2b9e4d3b363dd1b59c6f`) was pending when checked; its jobs endpoint returned no jobs yet.
 - Next: check Actions status/trigger behavior for the new head, then run/re-run validation only after confirming the workflow is correctly configured. Review installer cleanup/atomicity and add focused tests before IPA packaging.
+
+
+## Latest CI trigger after store fix (2026-12-28)
+- GitHub Actions branch-run listing now shows a new `pull_request` run #95 (ID `52270426612`) for latest PR #9 head `a9de10c96bb01b1c30b484623555679778ccc925`.
+- Run #95 was pending at the latest check; its jobs endpoint had not populated yet. The older Run #94 targets `2716de184943a802842a2b9e4d3b363dd1b59c6f` and is not sufficient to validate the subsequent FileManager consistency fix.
+- Two push-triggered runs for the two rapid commits were cancelled by workflow concurrency; the PR-triggered Run #95 is the relevant validation run for the latest head.
+- Next: poll Run #95, inspect full job/step result, and address any failures. Do not package an IPA until the latest-head CI passes.
