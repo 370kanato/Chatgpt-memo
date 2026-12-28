@@ -88,3 +88,14 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Do not build a new IPA until code/CI/artifact checks are complete.
 - Preserve original IPA and existing test2/test3/test4 files.
 - User prefers direct progress on GitHub/code and concise Japanese updates.
+
+
+## Collaboration / memory policy
+- The user explicitly authorizes the assistant to write durable BeMod project notes and decisions to this repository as an external project memory.
+- Keep this file factual and maintainable: record verified milestones, architecture decisions, repository/PR/CI pointers, known limitations, and next actions. Never write speculative progress as completed.
+- The external memory repository is separate from the implementation repository. Implementation changes belong in `370kanato/Bedrock-iOS-ModLauncher`; durable project notes belong here.
+
+## Session update (2026-12-28, later)
+- User reconfirmed that the test4 installation opens Minecraft normally and that Hello MOD is active in the built-in Mod Menu.
+- Treat this as confirmation of the device milestone above; do not imply that the WASM package runtime or player/world APIs are working.
+- Immediate engineering priority: continue from the existing package v2 work by auditing the current PR #8 implementation and selecting the next smallest end-to-end feature that advances safe third-party package installation. Prefer completing the in-app package import/removal flow and its tests before selecting/integrating a WASM runtime. Do not trigger an IPA build until the source/CI checks and package-artifact review justify it.
