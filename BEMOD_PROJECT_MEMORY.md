@@ -1088,3 +1088,14 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - .bedatapack now has source-level inspection/extraction, store install/list/remove, CLI inspection, Mod Menu Files-picker import/list/remove, and docs/checklist. Tests exist but remain unexecuted; no in-game adapter or activation exists.
 - WASM runtime remains the critical unresolved blocker: Wasmi 2.0.6 is only a preferred candidate, not integrated or iOS-built. Minecraft build fingerprint/Game Adapter and updater trust-root/health integration are also incomplete.
 - No compiler, tests, CI/Actions, framework/IPA build, signing, installation, or device validation occurred. Keep the explicit pre-build/pre-test boundary until user authorizes it.
+
+## Wasmi 2.0.6 tagged-source audit (2026-12-29, continued)
+
+- Reconciled implementation branch `feature/bemod-settings-files-optimization-20261229` against base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`: 272 commits ahead, 0 behind, 54 changed files. Current branch head before this source-audit documentation update was `6f0811e51488fe4693e32bd45b86e5a7302219c3`. Commit counts are history metrics, not readiness evidence.
+- Inspected Wasmi upstream tag `v2.0.6` Cargo manifest, Config, Module import iterator, parser limits and related docs. Confirmed Rust 1.86 / Edition 2024; broad default feature set including memory64 and auto-dispatch; Wasm Config defaults that enable several proposals; fuel via Config/Store; separate value-stack and recursion limits; Store resource limiter; pre-instantiation typed imports; and EnforcedLimits::strict().
+- Key architecture correction: per-memory Wasmi limits do not create a process-wide aggregate memory cap. Host-side aggregate budgets are required. Guest fuel does not bound arbitrary host callbacks, and synchronous Wasmi execution cannot be force-killed by a Swift wall-clock timer. The 1-second wall-clock policy is diagnostic/soft only; host callbacks must be bounded, and cancellation is only safely guaranteed between calls unless a proven interrupt mechanism is added.
+- Added the findings and stricter integration gates to implementation docs:
+  - `docs/WASM_RUNTIME_DECISION.md` commit `8fed773fb1d5ae5059fa6f528f3afb2cf28264ce`
+  - `docs/ENGINEERING_STATUS.md` commit `038b6c9bee6960a895106646721778e758d3f090`
+- No Wasmi dependency, Cargo project/lockfile, Rust bridge, Package.swift linkage, compiler, tests, CI/Actions, IPA, signing, installation or device validation was performed. The .bemod WASM path remains inert and the Swift host-policy type remains authorization scaffolding only.
+- Explicit user boundary remains: do not build, test, compile, run CI/workflows, package/sign IPA, install or perform device validation until the user explicitly authorizes it.
