@@ -758,3 +758,13 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Implementation branch head at source audit point: `bd6b97ba6fbde7cbaa0645943252102ac161511e` (75 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`). The two implementation documentation commits from this continuation are `ff62050beb62e8473a55c418d03b72a3000acd54` and `6236e03260c5826fe24959479442a7c006e613a7`.
 - No build, test, compiler invocation, workflow run, CI, framework build, IPA packaging/signing, install, or device validation was performed. The user asked to stop before build and previous explicit restrictions on test/build execution remain in force.
 - Next source-only tasks: audit update journal edge cases and package removal/activation consistency; inspect SwiftUI async state sequencing and Settings behavior; inspect API/SDK docs against actual implemented code; reconcile the freeze checklist without falsely marking gates complete. Stop at the build boundary and report exact blockers.
+
+
+## Continued recovery and Settings source audit (2026-12-29)
+
+- Reviewed activation store semantics: one enabled version per MOD ID is enforced; disabling removes the exact package reference; reconciliation removes desired activation entries not present in the freshly inspected package set.
+- Reviewed update journal recovery: pending transactions restore the previous activation set; newly installed packages are removed only when the journal has recorded ownership; committed transactions with missing package files restore previous activation state. Journal corruption/path validation errors fail closed and are surfaced through the existing recovery-error path.
+- Reviewed coordinator lock order and the Incoming import lock. The inspected operations acquire transaction lock before package filesystem lock and then activation/journal locks; Incoming import lock is acquired before coordinator entry, and no reverse Incoming-lock acquisition was found in the reviewed paths.
+- Reviewed Settings wiring: appearance, compact card layout, identifier visibility, advanced diagnostics, removal confirmation, folder path display, manual rescan, reset, app/build metadata, and explicit not-yet-available updater/WASM/Game API status. No nonfunctional toggle was found in this section.
+- Source-only; no runtime concurrency tests, compiler checks, tests, build, Actions, IPA packaging/signing, install, or device validation.
+- Implementation documentation commits: `0d13e578f58467a0cafacda03ccb8074ffa3fb15`, `808eafea72378aed8306c8910dc1df491861f300`.
