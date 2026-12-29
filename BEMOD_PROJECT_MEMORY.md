@@ -1011,3 +1011,15 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Added a source regression test for invalid MOD identity on a permission-free import.
 - Commits: `206755ba1232aa6a3ad00ee9a3fbac88a5fbfb0c` (policy) and `2f88752973d05f82aabcf70527d1ae0eaefb0bc1` (test).
 - Re-fetched and inspected the edited source/test after writing. Test is NOT executed; no compiler, CI, build, IPA, signing, install, or device validation was performed. This remains authorization scaffolding only; no WASM engine or runtime enforcement is integrated.
+
+ 
+## BeMod continuation checkpoint (2026-12-29, resumed)
+
+- Re-read the implementation branch's project memo, engineering status, foundation freeze checklist, WASM runtime decision, .bedatapack schema/docs, Package.swift, package inspector/store/archive preflight, CLI, and WASM host policy before editing.
+- Branch: `feature/bemod-settings-files-optimization-20261229`. Starting compare was 218 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`. This is history count only, not readiness.
+- Added `Sources/BedrockModCore/BeModDataPackageInspector.swift` and `Tests/BedrockModCoreTests/BeModDataPackageInspectorTests.swift`. The inspector validates extracted .bedatapack directory manifests, file-set equality, path safety/collisions, SHA-256, size limits, symlink/type restrictions, and common executable payload signatures. Tests are source-only and have not been run.
+- Hardened manifest validation for empty minecraftVersions, file/directory prefix collisions, directory ancestry matching, ELF/PE/shebang rejection.
+- Important boundary: this is NOT ZIP archive import/extraction, package store integration, activation, asset adapter, or in-game Minecraft support.
+- Researched Wasmi 2.0.6 as the preferred WASM integration-spike candidate. Documented fuel, stack/recursion, memory/resource limits, explicit Linker imports/no WASI, iOS Rust target Tier 2 status, staticlib bridge requirements, and that the current 2.x major is not covered by the older audit entries. Not pinned or integrated; .bemod WASM still cannot execute.
+- Updated `docs/WASM_RUNTIME_DECISION.md`, `docs/BEDATAPACK_FORMAT.md`, and `docs/ENGINEERING_STATUS.md`.
+- No compilation, tests, Cargo build, CI/Actions, IPA, signing, install, or device validation was run. User's explicit pre-build/pre-test boundary remains active.
