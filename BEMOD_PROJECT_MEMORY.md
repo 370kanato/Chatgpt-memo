@@ -821,3 +821,11 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Added regression test source for oversized signed manifest payloads and malformed signature length, including the expected diagnostic. Tests remain unexecuted.
 - Updated ENGINEERING_STATUS, FOUNDATION_FREEZE_CHECKLIST, and UPDATE_ARCHITECTURE to record the changes and remaining validation gate.
 - No compiler, tests, CI/workflow, build, IPA packaging/signing, installation, or device validation was performed.
+
+
+## Artifact staging regression tests added (2026-12-29)
+
+- Added `Tests/BedrockModCoreTests/BeModArtifactDownloaderTests.swift` covering symlinked immediate-parent and final staging-directory rejection.
+- Re-fetched downloader, verifier, and both release-security test files after edits. Source-level presence checks confirmed the staging path checks, 1 MiB manifest payload cap, 64-byte Ed25519 signature check, and added test cases.
+- Confirmed from `Package.swift` that `Tests/BedrockModCoreTests` is the declared Swift Package Manager test target path; no package build or test discovery was run.
+- Updated engineering status, foundation checklist, and update architecture notes. All tests remain unexecuted; no compiler, CI, build, IPA, signing, install, or device validation was performed.
