@@ -711,3 +711,11 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Activation configuration and update-journal reads validate their parent State directory and immediate ancestor when present, rejecting symlink-based redirection before reading JSON.
 - Added unexecuted regression test sources for both activation and journal reads through a symlinked State directory. Previous write-side symlink-parent tests remain unexecuted as well.
 - No compiler validation, tests, build, CI, IPA, signing, installation, or device verification was performed.
+
+
+## Continued journal cleanup audit (2026-12-29)
+
+- Latest source commit: `6fe23b2c6fc1c7d27be2ef2b87e7d6f4ea4bd31d`.
+- Journal `clear()` now validates the parent State directory and its immediate ancestor before validating or deleting the journal file. This closes a separate cleanup path that could otherwise follow a symlinked parent.
+- Added an unexecuted regression test that attempts journal cleanup through a symlinked State directory and verifies the external journal remains present.
+- Engineering status documentation updated. No compiler validation, tests, build, CI, IPA, signing, installation, or device verification was run.
