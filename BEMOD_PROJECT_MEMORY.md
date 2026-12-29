@@ -270,3 +270,37 @@ Not yet proven: Fly, F3 overlay, entity culling, FPS optimization, Litematica-li
 - Added explicit framework-path preflight checks, a Bash ERR trap with failing line/exit status, verbose Swift driver output (`swiftc -v`), and stage markers around the final ModMenu compile/link in commit `ab79d87da3c250c18e0ebc36bf1b39af01f9e325`.
 - New PR #9 run #131 (ID `52295181960`) targets this exact head and was queued at the latest poll: https://github.com/370kanato/Bedrock-iOS-ModLauncher/actions/runs/52295181960
 - PR #9 remains open/draft/unmerged. No IPA has been built from PR #9. Next: inspect run #131's diagnostic output and fix the exact failing command; only proceed to IPA after all build, invariant, artifact, provenance, and checksum checks pass.
+
+
+## Product correction and expanded requirements (2026-12-29, user-confirmed)
+
+The user explicitly corrected the project direction: stop drifting between side tasks and implement the agreed product in a straight line. The following are product requirements, not optional ideas:
+
+1. **A real public MOD API / SDK**: the current `BIModAPI.h` is only a draft host lifecycle ABI (logging and limited host metadata/data-directory access). It is not a usable Minecraft gameplay API. Build a documented, versioned SDK with capability discovery, permissions, threading contracts, compatibility gates, developer guide, sample projects and tests. Do not label the API complete until real supported capabilities are implemented and verified against the exact Minecraft build.
+2. **External MOD loading**: distinguish file placement/import from execution. The current PR #9 source describes a Files Incoming-folder path (`Documents/BedrockIOSMods/Incoming/`) and package validation/storage. That is not proof that third-party gameplay MODs can execute. Finish and device-test the Files workflow, then implement a supported runtime for the package type; do not imply arbitrary downloaded native Frameworks can be loaded on normal iOS. Native Framework MODs still require IPA embedding and signing.
+3. **HelloMod must become a meaningful sample**: current HelloMod is diagnostic-only (logs lifecycle and writes diagnostics.log). Extend it as the first real SDK sample when safe verified APIs exist, demonstrating useful user-visible behavior and the corresponding API. Until then, call it a lifecycle diagnostic sample, not a functional gameplay MOD.
+4. **Real update functionality**: current release verification, compatibility, journal and rollback components are foundations/design/source components, not a complete end-user updater. Implement update-feed retrieval, trusted-key provisioning/rotation, safe download/staging, UI, changelog, compatibility/permission review, apply/restart, health check and rollback. Clearly separate MOD/package updates from host IPA updates; host IPA updates require signing/reinstallation and must not be described as silent self-update.
+5. **Navigation / Settings**: Mod Menu should have a left-side navigation area with at least `Mods` and `Settings`. Settings should own practical configuration such as package folder/status, update behavior/channel, diagnostics/logs, and safety/permission controls. Keep the main MOD list focused and make the navigation usable on the target iPhone layout.
+6. **Data pack support**: treat data packs as a first-class package type separate from executable MODs. Chosen BeMod archive extension: `.bedatapack`. Define a versioned manifest/schema and safe archive layout; support import via Files, validation, listing, enable/disable, dependency/conflict checks, update, removal, and rollback. Where feasible, accept compatible Minecraft Bedrock `.mcpack` / `.mcaddon` inputs through an explicit adapter/conversion path, but do not silently equate Java datapacks with Bedrock behavior/resource packs. Define supported semantics and runtime/application path before claiming execution. Keep data-only packs non-executable and sandboxed.
+
+## Required implementation order / anti-drift rule
+
+- First, reconcile the live code, PR and CI with this memo; maintain one canonical requirements checklist and mark each item as planned / source implemented / tests passed / CI passed / device verified.
+- Finish the existing Files Incoming-folder workflow and prove it on device; this is import and storage only.
+- Establish the actual package execution architecture and supported safe runtime (or a verified native game-adapter route) before claiming external gameplay MOD execution.
+- Define and implement the SDK/API capability contract against a fingerprinted Minecraft build; make HelloMod the first meaningful sample of a genuinely supported capability.
+- Implement the `.bedatapack` format and its safe management/application path as a separate data-only subsystem.
+- Complete the update client and Settings/navigation UI, integrating only real working controls.
+- Keep CI, IPA packaging, signing, installation and device behavior as separate evidence gates. Do not build an IPA merely to make visible progress; do not claim functionality based on source files, docs, passing unit tests or CI alone.
+- Avoid adding speculative scaffolding that does not close an end-to-end requirement. Prioritize a small vertical slice that works on device, then expand.
+
+## Audit snapshot for these requirements (2026-12-29)
+
+- Live PR #9 head inspected: `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`; PR remains open/draft/unmerged.
+- Actions run `52488929581` for that exact head completed successfully with all 17 workflow steps. This validates the CI build/tests/artifacts, not iPhone Files import, package runtime execution, public gameplay API, updater UX, Settings UI, or data packs.
+- `include/BIModAPI.h` and `Sources/BedrockBootstrap/include/BIModAPI.h` explicitly describe a draft ABI. Available host calls are logging, currently-null game version, MOD data directory and host app version metadata. No player/world/entity/render/tick APIs are present.
+- `Examples/HelloMod/HelloMod.c` is diagnostic-only: logs lifecycle and appends lifecycle events to its per-MOD diagnostics.log.
+- `docs/UPDATE_ARCHITECTURE.md` describes a target design; PR body says feed retrieval, downloader orchestration, trusted-key provisioning/rotation, permission UI, WASM runtime, startup health checks and crash-safe data migration remain incomplete.
+- `Sources/BedrockModMenu/ModMenuView.swift` remains a single Mods-oriented view with native MODs and stored package UI; no left-side Mods/Settings navigation was found in the inspected source.
+- Implementation README describes Files Incoming-folder import as source implemented but not device verified. Do not call this complete until verified on the user's iPhone. Stored WASM/resource packages still do not execute.
+- No data-pack format/runtime/management implementation was established by this audit.
