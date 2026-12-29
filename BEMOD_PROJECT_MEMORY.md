@@ -811,3 +811,13 @@ The memo was re-read at the start of this work session. The user asked to contin
 - No new source defect was confirmed in this pass; no speculative source edit was made. Static inspection does not prove Swift compilation, actor isolation, race freedom, UI behavior, or device filesystem behavior.
 - The platform foundation is not complete/frozen. Remaining blockers include current-branch compile/test evidence, target-iPhone Files workflow validation, WASM runtime and capability/permission enforcement, stable Minecraft Game Adapter APIs, trusted update-feed integration, startup health checks, and complete SDK/CLI/API compatibility contract.
 - No compiler, tests, CI/workflow, framework build, IPA packaging/signing, installation, or device validation was performed. The user's stop-before-build/test instruction remains active.
+
+
+## Continued source-only security corrections (2026-12-29)
+
+- Continued beyond the previous static review and made two concrete source hardening changes on `feature/bemod-settings-files-optimization-20261229`:
+  - Artifact downloader no longer recursively creates a caller-provided staging directory. It requires an existing non-symlink immediate parent, creates only the final directory level, and validates the result. This is a defense-in-depth improvement, not a full proof against ancestor symlinks or filesystem races.
+  - Signed release-manifest verification now bounds payload input to 1 MiB before Base64 decoding and checks decoded size, and rejects Ed25519 signatures whose length is not exactly 64 bytes.
+- Added regression test source for oversized signed manifest payloads and malformed signature length, including the expected diagnostic. Tests remain unexecuted.
+- Updated ENGINEERING_STATUS, FOUNDATION_FREEZE_CHECKLIST, and UPDATE_ARCHITECTURE to record the changes and remaining validation gate.
+- No compiler, tests, CI/workflow, build, IPA packaging/signing, installation, or device validation was performed.
