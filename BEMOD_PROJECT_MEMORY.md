@@ -960,3 +960,10 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Startup recovery only detects interruption during the synchronous startup MOD batch. It skips all native MODs on the next launch and cannot identify a culprit; the user must clear all selections, then re-enable one at a time. It does not catch runtime crashes after the startup batch returns. No C/Swift compilation, tests, CI/workflow, Framework build, IPA, signing, installation, or device validation was performed.
 - Permission UI now has archive preview, scrollable consent review, atomic consent/install/rollback, Settings grant inventory, and serialized revoke/deactivation. Incoming-folder auto-import still leaves missing-grant archives pending; use the Import picker for consent. There is still no WASM runtime, per-host-call enforcement, or native in-process sandbox.
 - User's explicit no-build/no-test boundary remains active. Do not say the project is buildable until authorized compilation and validation actually establish it.
+
+## Freeze checklist reconciliation after startup guard (2026-12-29)
+
+- Implementation branch head: d0eb6bc9dcdb6fbb3e3e69f29460de9569bc711b; 204 commits ahead, 0 behind base 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc.
+- Reconciled the older freeze-checklist summary so it no longer implies that permission consent UI is still missing or that startup interruption recovery has not begun. The remaining unchecked work is per-host-call WASM permission enforcement/runtime sandbox and post-startup runtime crash monitoring/quarantine.
+- Latest implementation commit: d0eb6bc9dcdb6fbb3e3e69f29460de9569bc711b.
+- This is still source/documentation-only. No compiler, tests, CI/workflow, Framework build, IPA, signing, install, or device validation was run. The branch must not be called buildable until compilation and validation are explicitly authorized and actually pass.
