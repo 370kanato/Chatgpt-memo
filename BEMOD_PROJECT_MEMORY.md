@@ -741,3 +741,20 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Engineering status documentation commit: `c88d914c7e47f413df0ef17fc0f98c6da2cba373`.
 - Latest implementation source commit at this point: `73fbf1c9a180bf483979eb3c70b3dc9c9fcfe5ae`; docs update commit: `c88d914c7e47f413df0ef17fc0f98c6da2cba373`.
 - No tests, compiler/build, CI, IPA packaging/signing, installation, or device validation were performed. The user's no-build/no-test restriction remains active.
+
+
+## User-requested unattended pre-build preparation (2026-12-29)
+
+- User asked to continue all project tasks through the point immediately before starting a build, and to keep the GitHub memo updated because they would be away for about an hour.
+- Re-read this memo at the start of the continuation. Implementation branch remains `feature/bemod-settings-files-optimization-20261229`.
+- New source work after the prior Incoming diagnostics update:
+  - Added LocalizedError conformance to package store, archive installer, package inspector, archive preflight, and ZIP central-directory preflight errors so the Mods UI can show the existing descriptive error messages as localized diagnostics.
+  - Bounded Incoming issue rendering to the first 20 entries and added an explanatory note when more exist.
+  - Coalesced queued refresh requests with the post-import/post-removal refresh.
+  - Fixed a literal escaped newline in `ModMenuView.swift` discovered by re-fetching source. Re-fetched all touched files and confirmed no literal backslash-n sequences remained in the reviewed set.
+  - Added safe cleanup of abandoned private package install directories (`.bemod-staging-*` and `.incoming-*`) during package-store preparation. Cleanup runs under the package filesystem lock, only removes direct-child real directories with those reserved prefixes, and leaves unrelated hidden items and symlink/non-directory entries untouched.
+  - Added a regression test source covering abandoned private staging cleanup. Also retained invalid Incoming archive diagnostics/preservation regression coverage. No tests were executed.
+- Inspected the workflow source list and confirmed the manual iOS ModMenu compile command includes `ModArchivePreflight.swift`, `ZIPCentralDirectoryPreflight.swift`, `InstallableModArchiveInstaller.swift`, and `InstallableModPackageStoreArchiveSupport.swift`. This is not evidence of a successful compile.
+- Implementation branch head at source audit point: `bd6b97ba6fbde7cbaa0645943252102ac161511e` (75 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`). The two implementation documentation commits from this continuation are `ff62050beb62e8473a55c418d03b72a3000acd54` and `6236e03260c5826fe24959479442a7c006e613a7`.
+- No build, test, compiler invocation, workflow run, CI, framework build, IPA packaging/signing, install, or device validation was performed. The user asked to stop before build and previous explicit restrictions on test/build execution remain in force.
+- Next source-only tasks: audit update journal edge cases and package removal/activation consistency; inspect SwiftUI async state sequencing and Settings behavior; inspect API/SDK docs against actual implemented code; reconcile the freeze checklist without falsely marking gates complete. Stop at the build boundary and report exact blockers.
