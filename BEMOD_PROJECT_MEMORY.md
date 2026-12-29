@@ -1220,3 +1220,24 @@ All changes are source-only. No compiler, tests, CLI, Cargo build, CI, Framework
 - Created `docs/FOUNDATION_IMPLEMENTATION_CONTRACT.md` on the BeMod implementation branch. It defines the Wasmi staticlib/C ABI and host dispatch order; per-MOD state, failure taxonomy and quarantine; SDK/CLI authoring contract; signed update trust, transaction and rollback invariants; .bedatapack data-only validation versus a separate Minecraft resource adapter; and exact binary/API/thread/reversibility evidence for Game Adapter support.
 - Linked the contract from `docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md`, `docs/FOUNDATION_FREEZE_CHECKLIST.md`, and `docs/ENGINEERING_STATUS.md`.
 - This pass completed concrete design and release-gate documentation only. It did not implement or validate the Wasmi engine, Game Adapter, .bedatapack application, complete updater, SDK mock host, or attributable callback quarantine. No compiler, test, CLI, Cargo, CI, build, signing, install, or device validation was run. Conditional build authorization remains inactive while implementation blockers remain.
+
+
+## 2026-12-30 parallel implementation checkpoint
+
+Implementation branch: `370kanato/Bedrock-iOS-ModLauncher`
+Branch: `feature/bemod-settings-files-optimization-20261229`
+Latest source checkpoint: `0fe8679bab4afc44156e09ae16bf137fe1dd74e0` (Rust runtime strict deterministic limits documentation; later source commits may advance the branch).
+
+### Implemented source additions (not yet built or tested)
+- `Runtime/BeModWasmRuntime`: Wasmi 2.0.6 exact dependency, Rust 1.86 toolchain pin, staticlib/rlib source, C header, opaque-handle C ABI, strict Wasmi parser/compiler limits, eager deterministic translation, no WASI, no imports, no start functions, no memory64/SIMD/bulk-memory/reference-types/multi-memory/tail-call, 16 MiB module cap, 64 MiB aggregate module-byte reservation, 256 MiB per-instance memory cap, 512 MiB aggregate reserved-memory cap, per-call fuel, stack/recursion/table/instance limits, between-call cancellation, source tests. ABI v1 only calls no-argument/no-result exports; no typed host import dispatcher or guest buffer protocol.
+- `BeModRuntimeIsolationStore`: persistent identity keyed by MOD ID/version/SHA-256/runtime ABI; desired/observed states; rolling 10-minute failure window; resource-limit and host-integrity immediate quarantine; 3 attributable Wasm traps/lifecycle timeouts quarantine; explicit clear does not enable; file bounds/permissions and source tests. Not wired into a live runtime callback boundary.
+- SDK: `SDK/Templates/wasm-v1`, v2 `mod.json`, no-import C lifecycle starter, safe staging build script, simulation-only Mock Host. Resources bundled in `BeModPackageCLI`; `bemod-package init <project-directory>` implemented in CLI source. Build/pack/inspect/mock-host commands have not been run.
+- Updater: `BeModReleaseTrustStore` supports dual-signed key rotation (old key + new key proof-of-possession), revocation by another active key, per-channel sequence persistence, feed client overload. `BeModArtifactDownloader` no longer accepts arbitrary public URLSession injection. Trust state remains file-backed, not Keychain anchored or rollback-resistant; production roots and endpoint/channel provisioning remain open.
+- Post-update health: `BeModUpdateHealthStore` persists required host check results, relaunch-to-rollback-required transition, and rollback completion status; source tests added. Not yet connected to updater journal/installer/startup and does not itself restore the previous package.
+- .bedatapack: stronger Bedrock resource JSON family envelope validation and negative test sources. Still DATA ONLY; no Minecraft resource adapter or apply receipt.
+- Game Adapter evidence: IPA inspector exposes exact main executable SHA-256; `bedrock-ipa-inspect` report includes hash and existing Mach-O UUID/build metadata. Fail-closed exact fingerprint type/gate and tests added. No exact target Minecraft IPA supplied; no symbol/layout/thread/lifetime evidence or adapter.
+
+### Mandatory validation / build boundary
+- No Swift build, Rust/Cargo command, tests, CLI, Mock Host, CI, IPA packaging, signing, install, or device validation was run in this checkpoint.
+- Cargo.lock, transitive license inventory, Rust compile/link, XCFramework, Package.swift/Xcode linking, Swift bridge/typed host imports, live quarantine integration, trust-store secure anchoring, update health rollback integration, .bedatapack application, and target Minecraft binary/Game Adapter evidence remain open.
+- The user's conditional build authorization remains inactive until all known blockers are resolved and source review is complete. Do not run build/tests/Cargo/CLI/CI/IPA/sign/install/device validation prematurely.
