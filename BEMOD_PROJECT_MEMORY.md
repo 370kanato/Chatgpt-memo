@@ -653,3 +653,41 @@ The assistant re-read this memo at the start of this continuation and reconciled
 - Files app direct folder operations remain unverified on the installed iPhone.
 - Profiling, incremental package scan/cache, full WASM runtime, gameplay API/SDK, data packs, complete signed updater and device compatibility checks remain open.
 - Do not build/test/CI/IPA/sign/install until the user explicitly authorizes it.
+
+
+## Continued engineering work: package path hardening and visible scan recovery (2026-12-29)
+
+The memo was re-read at the start of this work session. The user asked to continue all remaining engineering work without a time limit. The standing restriction remains: do not run tests, compiler/build commands, CI, IPA packaging/signing, or installation until the user explicitly authorizes those validation actions.
+
+### Implementation branch checkpoint
+
+- Repository: https://github.com/370kanato/Bedrock-iOS-ModLauncher
+- Branch: feature/bemod-settings-files-optimization-20261229
+- Latest head: f9979c8306c8c3e6e198fb69325211c22c4b8195
+- Changes remain isolated on the feature branch; no PR was created or modified.
+- No build, test, CI workflow, IPA, signing, install, or device validation was performed.
+
+### Additional source changes
+
+- Hardened InstallableModPackageStore.prepareRoot to validate the shared parent and create/check managed directories one level at a time, rather than recursively creating the package root through a possible symlinked BedrockIOSMods parent.
+- Changed direct InstallableModPackageStore.install(archiveAt:) to use the same prepareRoot safety path as discovery/removal. This closes a source-level inconsistency where direct install previously had its own recursive root creation.
+- InstallableModArchiveInstaller now rejects a symlinked extraction destination parent.
+- Added testDirectInstallRejectsSymlinkedSharedRoot to InstallableModPackageStoreTests. This test source is unexecuted and is not evidence of a passing test.
+- ModMenu shows package scan failures in the Mods screen with error detail and a retry action. Scan failures are now kept separate from import/remove action errors.
+- Updated docs/ENGINEERING_STATUS.md with the source-only status and validation boundary.
+
+### Static review notes
+
+- ZIP central-directory preflight already applies archive byte/entry limits, rejects encrypted/unsupported ZIP entries and ZIP64, verifies local/central header agreement, and checks overlapping local record ranges with a sort-based pass.
+- MOD archive preflight already rejects symbolic links, traversal paths, exact/case-insensitive collisions, file/directory collisions, excessive entry/file/total sizes and suspicious compression ratios before extraction.
+- Package inspector validates manifest schema, identity, payload path/type, WASM header and rejects native Mach-O/framework payloads in installable packages.
+- These are code inspection observations only. No fuzzing, performance profiling, compiler validation or test execution was performed.
+
+### Remaining work
+
+- Continue auditing activation/journal storage parent paths and archive extraction/recovery edge cases.
+- Review import atomicity and recovery when moving Incoming archives to Imported fails or the app terminates mid-operation.
+- Continue UI layout/accessibility/iOS 15 source review and improve diagnostic/export paths.
+- Define a real WASM runtime and host API contract before integrating an engine; no runtime is currently selected or implemented.
+- Continue native ABI/lifecycle, Minecraft build fingerprint, Game Adapter, data-pack, updater, SDK and performance work with evidence-separated status.
+- Do not treat any new source-only change or unexecuted regression test as validated.
