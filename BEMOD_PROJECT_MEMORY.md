@@ -829,3 +829,11 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Re-fetched downloader, verifier, and both release-security test files after edits. Source-level presence checks confirmed the staging path checks, 1 MiB manifest payload cap, 64-byte Ed25519 signature check, and added test cases.
 - Confirmed from `Package.swift` that `Tests/BedrockModCoreTests` is the declared Swift Package Manager test target path; no package build or test discovery was run.
 - Updated engineering status, foundation checklist, and update architecture notes. All tests remain unexecuted; no compiler, CI, build, IPA, signing, install, or device validation was performed.
+
+
+## Manual Framework source-list correction (2026-12-29)
+
+- Inspected `Package.swift` and `.github/workflows/build-hello-mod.yml`. The Swift Package target includes all BedrockModCore sources, but the manual iOS Framework `swiftc` source list omitted `BeModReleaseManifestVerifier.swift` and `BeModArtifactDownloader.swift`.
+- Added both files to the explicit BedrockModCore Framework compile source list so the release security primitives are not omitted from that Framework assembly path.
+- Inspected workflow triggers: push/PR runs are limited to `audit/**`; current feature branch is outside that filter. No workflow dispatch or execution occurred.
+- This edit remains uncompiled. No tests, CI, framework build, IPA packaging/signing, installation, or device validation was performed.
