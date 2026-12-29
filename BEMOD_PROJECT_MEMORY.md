@@ -337,3 +337,18 @@ Required behavior:
 - Define whether the canonical store is directly exposed or whether a dedicated Files-visible import/export directory is reconciled into the private store. Choose and document one authoritative model; avoid duplicate copies and confusing state.
 - Do not tell the user to use the in-app file picker as a substitute; the user has already said that flow did not work and specifically wants ordinary Files app operations.
 - Evidence gates: source implementation, Info.plist/document-sharing configuration inspection, automated reconciliation tests (delete/move/replace/corrupt/duplicate), CI build, and actual iPhone Files app verification must be recorded separately. Do not claim this works on device until verified.
+
+## Minecraft host-version update compatibility (2026-12-29, user-confirmed)
+
+The user requires BeMod to support Minecraft Bedrock itself being updated to newer versions. This is distinct from updating BeMod's own API/ABI/SDK/runtime, MOD packages, or data packs.
+
+Required behavior:
+- Detect/report the installed Minecraft host version and, where available, its build fingerprint. Do not rely on a version string alone when a stronger build identity is available.
+- Maintain a compatibility matrix mapping Minecraft build fingerprints/ranges to BeMod host/loader versions, API/ABI levels, runtime versions, and each MOD/data-pack package's declared compatibility.
+- On Minecraft update, re-evaluate compatibility before loading or enabling any MOD. Unsupported or unknown host builds must fail closed: disable incompatible capabilities/MODs safely and explain why, rather than attempting unverified hooks.
+- Provide a clear update flow for BeMod components that need to change because Minecraft changed: signed compatibility metadata/feed, release notes, staged downloads, integrity/signature checks, and rollback where the installed host supports it.
+- Separate what can update as data/metadata or compatible interpreted runtime content from changes requiring native framework code. A native loader/API/adapter change embedded in the Minecraft host app requires rebuilding, signing, and reinstalling the IPA; do not promise silent native self-updates.
+- After a Minecraft update, run compatibility/health checks and reconcile package state, preserving user data and offering recovery guidance if a MOD is no longer compatible.
+- Test old MOD/new Minecraft, new MOD/old Minecraft, unknown Minecraft build, interrupted/invalid compatibility feed, failed migration, and rollback scenarios.
+
+Evidence must separately record version detection, compatibility decision correctness, safe disable/fail-closed behavior, update application, rollback, and actual iPhone verification. A version label or compatibility table alone is not proof of runtime support.
