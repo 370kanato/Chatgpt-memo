@@ -545,3 +545,75 @@ User authorized implementation and explicitly prohibited any build until they pe
 - Files reconciliation is source implemented and has two new test cases, but test results are pending user's build/test authorization.
 - The Settings update section intentionally reports that the signed update feed is not connected; no fake update controls were added.
 - The external WASM runtime, executable .bemod support, full Minecraft gameplay API, .bedatapack subsystem and complete updater remain unimplemented.
+
+
+## Session update: Mods UI, Settings and transaction safety (2026-12-29)
+
+This entry supersedes earlier progress snapshots for the implementation branch below. The assistant read this project memo before continuing work and wrote this update after the source/documentation changes.
+
+### Current implementation branch checkpoint
+
+- Repository: https://github.com/370kanato/Bedrock-iOS-ModLauncher
+- Branch: feature/bemod-settings-files-optimization-20261229
+- Latest head: 0696ec90e0b0b1a3b3e5dad3447ee35b6db88911
+- Base: 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc
+- Compare result: 20 commits ahead, 0 behind.
+- No PR was created or modified.
+- GitHub Actions lookup for latest head returned no push or pull_request workflow runs. No build/test workflow was started.
+- User's explicit restriction remains: do not run tests, build, package/sign IPA, install, or trigger build workflows until the user explicitly authorizes it.
+
+### Mods screen and Settings source changes
+
+- Reworked native MOD and installable package rows into clearer card-like layouts with status icon/pill, readable name/version, optional ID, and more consistent spacing.
+- Added a "Your MODs" summary header with Active / Inactive / Failed count tiles.
+- Added persisted Settings controls:
+  - Appearance: System / Light / Dark.
+  - Compact MOD cards.
+  - Show/hide MOD identifiers.
+  - Show/hide advanced diagnostics.
+  - Confirm before package removal.
+  - Manual package-folder rescan.
+- Added diagnostic separation for package scan failures vs other package operation errors.
+- Settings still shows canonical Packages / Incoming / Imported paths and explicit unavailable states for updater, WASM runtime, and Minecraft Game API. No fake update/runtime toggles were introduced.
+- All UI changes are source-only; compiler and iPhone layout/accessibility behavior have not been validated.
+
+### Package transaction hardening
+
+- Added InstallableModPackageUpdateCoordinator.removeAndDeactivate, which serializes desired activation cleanup and package deletion under the same process-wide transaction lock used by install/activate.
+- Routed ModMenu package removal through this coordinator API.
+- Added InstallableModPackageUpdateCoordinator.reconcileActivation to serialize package activation reconciliation with install/remove operations.
+- Routed ModMenu package discovery reconciliation through the coordinator.
+- Added a regression test source testRemoveAndDeactivateSerializesRemovalAndClearsDesiredActivation. It has not been executed.
+- Existing reconciliation tests for missing package and version mismatch remain unexecuted due to the no-test instruction.
+
+### Documentation reconciliation
+
+- Added docs/ENGINEERING_STATUS.md with evidence-separated status for all eight workstreams:
+  1. Foundation/native loader
+  2. Package format/management
+  3. Files app workflow
+  4. WASM runtime/sandbox
+  5. Minecraft API/SDK
+  6. Data packs
+  7. Updates/compatibility
+  8. Developer experience/distribution/optimization
+- Updated docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md to correct the canonical storage location to Documents/BedrockIOSMods and document Packages/Incoming/Imported/State.
+- Updated docs/DEVELOPER_GUIDE.md for the previously user-verified embedded HelloMod milestone and current .bemod storage/import behavior.
+- Updated docs/MOD_MENU_DESIGN.md to remove stale claims that the built-in menu does not exist, while clearly limiting device evidence to the tested baseline build.
+- Updated docs/FOUNDATION_FREEZE_CHECKLIST.md with this branch's source-only progress and no-build/no-test status.
+- Files packager source inspection confirms UIFileSharingEnabled=true and LSSupportsOpeningDocumentsInPlace=true are set and validated on the main Minecraft app Info.plist. Actual Files app direct add/move/delete/replace remains device-unverified.
+
+### Evidence and remaining work
+
+- No tests or compiler checks have been run on this branch.
+- No build, IPA packaging, signing, installation, or device validation was performed.
+- No measured performance claims are made. Package scanning/import remains on detached utility/user-initiated tasks; profiling and incremental scan/cache work remain open.
+- .bemod packages are inspected/stored and desired activation can be persisted, but WASM is not executed.
+- .bedatapack is not implemented.
+- Native ABI remains draft 1.1; game-version callback is unavailable and no stable gameplay APIs exist.
+- Signed release-manifest verification, bounded artifact downloader, compatibility models, package transaction journal/recovery components exist, but complete feed client, update UI, startup health check, key lifecycle, and end-to-end update are incomplete.
+- Actual Files app behavior, full UI layout/accessibility, new transaction test, and iOS 15 compiler compatibility still need validation after the user authorizes tests/build.
+
+### Standing collaboration rule
+
+At the start of each substantial BeMod work session, read this memo and reconcile it with the current implementation branch. After each work session, append factual source changes, commit/head, tests/build status, verified behavior, and remaining gaps to this memo. Never record an unrun test/build as passed or treat a source change as device-verified.
