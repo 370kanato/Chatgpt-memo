@@ -1202,3 +1202,14 @@ User asked to advance workstreams 1–6 in parallel. Continued source-only work 
 Implementation commits: CLI input hardening `433b0a18fb33124d76108dedaf8f85e7f7eee7e6`; updater redirect-session hardening `65d1766103b57105ca5168ab449393451e28deb6`; host budget `cb2f60541b72873c58d6ddb53cc0310b4d2045f9`; host budget tests `f1c84e7d09786a634a26bd14126b39e6f69f6d7c` and `521d660b07118f7979d79d5c4bbb4161fa14a625`; engineering status `2e6f7ba2dbfe47d78bb8e4e4cd1546cf9628cf40`; checklist `cab02a07f058e592149605490d559e1ab5701564`.
 
 All changes are source-only. No compiler, tests, CLI, Cargo build, CI, Framework/IPA build, signing, installation, or device validation was run. Conditional build authorization remains inactive because substantial blockers remain.
+
+
+## Continued independent risk review (2026-12-30)
+
+- Re-fetched the current implementation branch sources for the WASM host budget, its test source, release-feed client, release-feed tests, CLI, .bedatapack inspector/store, and engineering status.
+- Confirmed the host budget is explicitly only a primitive: no runtime dispatcher currently consumes it. Its counters are locked, overflow-checked, and failed charges leave state unchanged. The tests are source-only and were not run.
+- Confirmed the release-feed tests currently exercise endpoint/origin predicates and envelope-size constant, but do not exercise the URLSession redirect delegate with a live or custom URLProtocol transport. No public `BeModReleaseFeedClient(session:)` callsite was found in the inspected source/test context; the initializer change therefore has no observed in-repository caller to migrate, but this is not a full compiler check.
+- Independently reviewed CLI input checks: symlink detection occurs before regular-file validation, including the dangling-link case; no CLI execution was performed. The CLI still does not provide project scaffolding, mock host, contract tests, or a runnable WASM authoring workflow.
+- Re-reviewed .bedatapack payload validation: JSON/lang checks and PNG/TGA/Ogg header checks are format sanity checks only, not complete decoding or Minecraft semantic validation. Data packages remain data-only and must not be represented as applied to Minecraft.
+- No safe Game Adapter offsets/hooks can be added without a real target Minecraft binary fingerprint and API/thread evidence. No per-MOD runtime quarantine can be truthfully added until an attributable host-controlled callback boundary exists; process-fatal native crashes cannot be caught reliably in-process.
+- This pass did not run compiler, unit tests, CLI, Cargo, CI, build, signing, installation, or device validation. Conditional build authorization remains inactive because the foundational runtime, game adapter, activation, update trust/health, SDK contract, and quarantine gates remain open.
