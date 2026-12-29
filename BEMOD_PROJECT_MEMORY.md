@@ -859,3 +859,12 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Updated `docs/ENGINEERING_STATUS.md`, `docs/UPDATE_ARCHITECTURE.md`, and `docs/FOUNDATION_FREEZE_CHECKLIST.md` with the exact changes and limitations.
 - Implementation branch comparison against base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`: 114 commits ahead, 0 behind at this checkpoint. New implementation commits in this continuation: `1b17d0859a70f71d8314d6eec3e3bde1b7f217ad` (downloader cancellation), `86fd3063c3c0e2ae80ab8e9b51adbeb4b942b95` (workflow action pins), `e954d9aaa877a84adff595423d346cc81ed7bfdd`, `119a302420e901830db76778a3606e3a62062baa`, and `ccd314b4ac2c0e466423c654e869e8b417747a49` (engineering documentation).
 - No compiler, tests, CI/workflow execution, framework build, IPA packaging/signing, install, or device validation was performed. The user's no-build/no-test restriction remains active. Foundation gates 0–7 remain open.
+
+
+## Signed release-envelope allocation hardening (2026-12-29)
+
+- Continued the pre-build security audit and found that the manifest payload was bounded before Base64 decoding, but the signature Base64 field was not independently bounded. Added a pre-decode maximum length for the 64-byte Ed25519 signature representation.
+- Added regression test source for rejecting a very large signature field before decoding. The test has not been executed.
+- Updated ENGINEERING_STATUS, UPDATE_ARCHITECTURE, and FOUNDATION_FREEZE_CHECKLIST to record the fix and its validation status.
+- Implementation commits: `c182414ae5ce5ac1359cbb4e323ce5527681111b` (signature input bound), `1234a57c3b87f856e63de6553b1e9cf58f91e94c` (regression test), `b48ce8be5aa1849d0b1c0ae34d7b2d1a4c32fd85`, `51961eb6f6ac3dcab280c58ab634fca6e406ef56`, and `e9939bea414d40e4caf2befb4b00486039a43d36` (documentation).
+- No compiler, tests, CI/workflow, framework build, IPA packaging/signing, install, or device validation was performed. Gate 0–7 remain open.
