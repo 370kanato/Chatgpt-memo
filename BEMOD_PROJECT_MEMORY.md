@@ -1177,3 +1177,12 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Implementation commits: developer guide reconciliation `799903b3e6aa638d7460655458331091de57c94c`; builder dangling-symlink rejection `ea063c159f3286c57e89f7e6dc91d5e72fd527f7`; regression test `e446a08c94a2a89ff82db1a2d7e96f5b61fda6e8`; checklist `9463f13e141e3bf9e23cd6386648cc110340d939`.
 - No compiler, tests, Cargo build, CLI execution, GitHub Actions, Framework/IPA build, signing, installation, or device validation was run. Conditional build authorization remains inactive because the WASM engine/host dispatch and verified Minecraft adapter remain unresolved, along with updater trust lifecycle/health checks, SDK mock-host contract, native callback crash quarantine, data-package activation, and complete compatibility/device evidence.
 - Latest implementation branch head: `9463f13e141e3bf9e23cd6386648cc110340d939`. This is a source/documentation commit only, not a validation result.
+
+
+## .bedatapack directory-validation bug fix (2026-12-30)
+
+- Continued source-only work on `370kanato/Bedrock-iOS-ModLauncher`, branch `feature/bemod-settings-files-optimization-20261229`.
+- Static audit found a real validation defect in `BeModDataPackageInspector`: required-directory calculation called `dropLast()` to remove the filename, then used a range that excluded the final directory component. This rejected valid packages such as `Resources/texts/en_US.lang` and nested resource paths because the actual parent directory was absent from the computed required set.
+- Fixed the calculation to include all directory prefixes below the package root. Added `testInspectsValidNestedResourceDirectory` using `Resources/models/entity.json`; the existing valid localization test covers the direct-child case.
+- Implementation commits: validator `57a02ca3058305dc74a1b21ff0a06bb534419631`; regression test `1d45d63519c8aab82d04de52409949bd81f13ffa`; checklist `9e1554304b222ac5ddf81b5b649590726ea25f15`; engineering status `33ba8c0324ed80d523e5295c2b6b81e8b6a759c3`.
+- Tests are not executed. No compiler, CLI, CI, Cargo build, Framework/IPA build, signing, installation, or device validation was run. This is source-only work and does not resolve WASM runtime, verified Minecraft adapter, updater trust lifecycle, SDK/mock-host contract, native callback crash quarantine, or data-package activation.
