@@ -980,3 +980,10 @@ The memo was re-read at the start of this work session. The user asked to contin
 - SDK/CLI remains partial: inspect/validate only. Template/init, deterministic package builder, mock host, contract tests, stable API version negotiation, and full developer toolchain remain. .bedatapack remains unimplemented.
 - Updated implementation docs/ENGINEERING_STATUS.md with this comprehensive evidence-separated audit in commit 9f9d2b3574c35a68d5d11290669af613360fd296. No source runtime/API implementation was falsely claimed.
 - No compiler, tests, CI/workflow, Framework build, IPA, signing, installation, or device validation was run. The user's explicit boundary against build/test remains active. User has now requested all unfinished work be completed; continue source implementation, but do not cross the existing build/test boundary unless explicitly authorized.
+
+
+## Documentation consistency follow-up (2026-12-29, 21:13 JST)
+
+- Corrected stale developer-facing documentation that still claimed the permission consent/revocation UI was absent. The current source has review/consent UI, Settings grant inventory/revocation, serialized transactions; Incoming auto-import limitation and absence of WASM per-call enforcement are now stated explicitly.
+- Updated docs/DEVELOPER_GUIDE.md (commit 130e791777813194783ae9ba20e08f98002f3552) and docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md (commit 08b2236fd5efc3c89b4c05d6348c3829e79f3b01). Re-fetched architecture doc and confirmed updated wording; the guide re-fetch was also performed, but the first simple substring probe did not match its exact phrasing, so treat the guide confirmation as pending a more exact check.
+- Latest compare at this checkpoint: 207 commits ahead, 0 behind base 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc. Three commits after the previous 204-ahead audit are documentation-only. No tests/build/CI/IPA/sign/install/device validation occurred.
