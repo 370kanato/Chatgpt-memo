@@ -498,3 +498,50 @@ H. **Optimization and release hardening throughout**
 2. Design the Mods/Settings navigation shell against the existing ModMenuView/Overlay and implement real settings persistence without breaking the current working Minecraft/HelloMod path.
 3. In parallel, add focused tests and profile the package-store rescan/import path; avoid doing runtime/API scaffolding before the runtime decision and build-fingerprint contract are explicit.
 4. Keep PR #9 draft/unmerged until review and the next end-to-end device slice justify integration. The passing CI run is not a reason by itself to merge or claim package runtime completion.
+
+## Implementation progress: Settings navigation and Files reconciliation (2026-12-29)
+
+User authorized implementation and explicitly prohibited any build until they personally authorize it. This work was committed only to a separate feature branch; no build, test command, IPA packaging, signing, installation, or PR creation was performed.
+
+- Work branch: `feature/bemod-settings-files-optimization-20261229`
+- Base: `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`
+- Latest branch head: `378da2a0086b11c41f42fe297ee82175939a6830`
+- Branch is 6 commits ahead of the base and 0 behind at this checkpoint.
+- No new push-triggered workflow run was found for the latest commit. The existing build workflow only pushes on `audit/**`; this feature branch is outside that trigger. Do not open a PR targeting an `audit/**` branch without the user's explicit build permission because pull_request would trigger CI builds.
+
+### Source changes committed
+
+1. `Sources/BedrockModMenu/ModMenuView.swift`
+   - Added persistent left-side navigation with Mods and Settings destinations.
+   - Added a real Settings list with two persisted preferences using `@AppStorage`: advanced diagnostics visibility and package-removal confirmation.
+   - Settings shows installed package, Incoming and Imported directory paths; update/runtime/API states are explicitly marked unavailable or not yet connected rather than presented as implemented.
+   - Added manual package refresh.
+   - Added package rescan on app scene becoming active, to detect changes made after switching to Files.
+   - Prevented overlapping package-load operations and kept archive work off the UI thread via the existing detached utility task.
+   - Preserved package import/remove and native MOD selection callbacks.
+   - Kept UI components compatible with the declared iOS 15 minimum (did not use iOS 16-only LabeledContent).
+2. `Sources/BedrockModCore/InstallableModPackageActivationStore.swift`
+   - Added atomic, lock-protected `reconcileInstalledPackages`, which removes desired next-launch activation records not present in the freshly inspected installed-package set.
+3. `Sources/BedrockModMenu/ModMenuOverlay.swift`
+   - After package discovery, builds the set of valid installed ID/version references and reconciles desired activation. External Files deletion, move, corruption or version change therefore clears stale activation when the list is refreshed.
+4. `Tests/BedrockModCoreTests/InstallableModPackageActivationStoreTests.swift`
+   - Added tests for missing package cleanup and package-version change cleanup. Tests have been authored but not executed due the user's no-build instruction.
+
+### Files visibility audit
+
+- Inspected `tools/prepare_minecraft_ipa_dual.py`: the IPA packager already writes `UIFileSharingEnabled = true` and `LSSupportsOpeningDocumentsInPlace = true` into the main Minecraft app Info.plist and validates both keys in the output archive.
+- The store's canonical package directory is `Documents/BedrockIOSMods/Packages`; the incoming drop folder is `Documents/BedrockIOSMods/Incoming`; successfully imported archives move to `Documents/BedrockIOSMods/Imported`.
+- This is source/packager-level evidence only. Actual visibility and direct add/delete/move operations in Files on the user's installed iPhone remain unverified.
+- Reconciliation is triggered when ModMenu package discovery runs (initial load, manual refresh, and app scene returning active). It is not a continuously running filesystem watcher.
+
+### Evidence and remaining caveats
+
+- No compilation or tests were run. Source changes are not yet build-validated.
+- No new GitHub Actions build was triggered or started.
+- No IPA was created, signed, installed or tested.
+- Existing verified Minecraft + embedded HelloMod milestone is unchanged.
+- PR #9 remains open/draft/unmerged and was not modified by this branch.
+- The left navigation and Settings UI are source implemented, not yet test-passed or device-verified.
+- Files reconciliation is source implemented and has two new test cases, but test results are pending user's build/test authorization.
+- The Settings update section intentionally reports that the signed update feed is not connected; no fake update controls were added.
+- The external WASM runtime, executable .bemod support, full Minecraft gameplay API, .bedatapack subsystem and complete updater remain unimplemented.
