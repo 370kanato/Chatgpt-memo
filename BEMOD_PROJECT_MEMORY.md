@@ -304,3 +304,23 @@ The user explicitly corrected the project direction: stop drifting between side 
 - `Sources/BedrockModMenu/ModMenuView.swift` remains a single Mods-oriented view with native MODs and stored package UI; no left-side Mods/Settings navigation was found in the inspected source.
 - Implementation README describes Files Incoming-folder import as source implemented but not device verified. Do not call this complete until verified on the user's iPhone. Stored WASM/resource packages still do not execute.
 - No data-pack format/runtime/management implementation was established by this audit.
+
+
+## Automatic API / SDK evolution and compatibility updates (2026-12-29, user-confirmed)
+
+The user additionally requires a mechanism that can automatically update API additions and related platform components over time, rather than requiring manual edits or rebuilding each MOD by hand.
+
+Design requirements:
+- Establish a versioned BeMod platform manifest describing host version, MOD API/ABI versions, SDK release, runtime version, supported capability IDs, Minecraft build fingerprints, minimum/maximum compatible versions, package schema versions, and cryptographic hashes/signatures.
+- Provide an update service/client that periodically or on demand checks a trusted signed release feed, shows release notes and compatibility impact, downloads updates, verifies signatures/hashes, stages atomically, and rolls back on failed health checks.
+- API additions must be capability-based and versioned. MODs declare required and optional capabilities plus version ranges. The loader resolves compatibility before enabling a MOD; unsupported capabilities must fail closed with a clear explanation rather than silently exposing unsafe functions.
+- Keep SDK headers, generated API reference, templates, examples and compatibility metadata synchronized from a single canonical API schema where practical. New API releases should be discoverable and installable through the updater; developer-facing tooling should report deprecated/removed APIs and migration guidance.
+- Distinguish update classes accurately:
+  1. Data-only manifests, API metadata, documentation, templates and compatible interpreted runtime modules may be updated without rebuilding the host IPA if the installed host already supports them.
+  2. A new native host API implementation, new native framework code, new entitlement or changed embedded framework requires a newly built and signed host IPA and SideStore/reinstall flow on normal iOS. Do not promise arbitrary silent native API updates.
+  3. MOD packages and data packs have their own independent update channels and compatibility checks.
+- Include update channels (stable/beta/developer), staged rollout, changelog, user-controlled auto-check/auto-download policy, metered/network safeguards, trusted-key rotation and revocation, rollback, and diagnostics.
+- Do not let a downloaded API manifest grant capabilities by itself. Capabilities must be implemented and allowlisted by the installed host/runtime, with user-visible permissions where applicable.
+- Add automated compatibility tests: old MOD against new host API, new MOD against older host, missing optional/required capabilities, schema migration, interrupted download, signature/hash failure, rollback, and migration/deprecation warnings.
+
+Completion evidence must separately identify: API schema updated, SDK generated/released, update feed published, client downloaded/verified/applied it, compatibility tests passed, and device verified. A manifest or updater UI alone is not proof that native API functionality has been added.
