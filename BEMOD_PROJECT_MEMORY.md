@@ -892,3 +892,12 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Updated Package.swift, manual Framework source list, Settings status text, developer guide, API capability registry, runtime/update architecture, engineering status, and foundation checklist.
 - Static source re-fetch review found balanced raw brace counts across the newly touched Swift files and corrected a test closure that had used `try!` for an expected throw, plus a Set-vs-Array assertion and a diagnostic interpolation. These are text-level checks only, not Swift parsing or compilation.
 - No compiler, test execution, CI/workflow, Framework build, IPA packaging/signing, install, or device validation was performed. The user's no-build/no-test boundary remains active. Foundation gates 0–7 remain open.
+
+
+## Final source re-fetch checkpoint for runtime/tooling work (2026-12-29)
+
+- Re-fetched the new feed client, permission store, permission-gated runtime planner/package coordinator, CLI source, Package.swift, Settings view, WASM decision record, and engineering status from the working branch.
+- Corrected the permission load-plan regression test so the expected thrown error is asserted rather than trapped by `try!`; corrected a Set-vs-Array test assertion; corrected permission diagnostic interpolation; aligned API capability registry permission IDs with the implementation.
+- Re-fetched and verified the project memo checkpoint after this work. Latest memo commit before this note: `b47c1f631b376a9d7400ffefd2503b9ca7011221`.
+- Branch comparison remains 160 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`.
+- This remains source/documentation-only. No Swift parser/compiler, tests, CI, workflow, build, IPA, signing, installation, or device validation was run. Do not call the branch build-ready or the requested seven areas complete.
