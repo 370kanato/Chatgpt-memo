@@ -1213,3 +1213,10 @@ All changes are source-only. No compiler, tests, CLI, Cargo build, CI, Framework
 - Re-reviewed .bedatapack payload validation: JSON/lang checks and PNG/TGA/Ogg header checks are format sanity checks only, not complete decoding or Minecraft semantic validation. Data packages remain data-only and must not be represented as applied to Minecraft.
 - No safe Game Adapter offsets/hooks can be added without a real target Minecraft binary fingerprint and API/thread evidence. No per-MOD runtime quarantine can be truthfully added until an attributable host-controlled callback boundary exists; process-fatal native crashes cannot be caught reliably in-process.
 - This pass did not run compiler, unit tests, CLI, Cargo, CI, build, signing, installation, or device validation. Conditional build authorization remains inactive because the foundational runtime, game adapter, activation, update trust/health, SDK contract, and quarantine gates remain open.
+
+
+## Six-workstream implementation contract checkpoint (2026-12-30)
+
+- Created `docs/FOUNDATION_IMPLEMENTATION_CONTRACT.md` on the BeMod implementation branch. It defines the Wasmi staticlib/C ABI and host dispatch order; per-MOD state, failure taxonomy and quarantine; SDK/CLI authoring contract; signed update trust, transaction and rollback invariants; .bedatapack data-only validation versus a separate Minecraft resource adapter; and exact binary/API/thread/reversibility evidence for Game Adapter support.
+- Linked the contract from `docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md`, `docs/FOUNDATION_FREEZE_CHECKLIST.md`, and `docs/ENGINEERING_STATUS.md`.
+- This pass completed concrete design and release-gate documentation only. It did not implement or validate the Wasmi engine, Game Adapter, .bedatapack application, complete updater, SDK mock host, or attributable callback quarantine. No compiler, test, CLI, Cargo, CI, build, signing, install, or device validation was run. Conditional build authorization remains inactive while implementation blockers remain.
