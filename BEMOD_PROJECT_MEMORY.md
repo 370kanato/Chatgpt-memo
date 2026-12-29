@@ -352,3 +352,149 @@ Required behavior:
 - Test old MOD/new Minecraft, new MOD/old Minecraft, unknown Minecraft build, interrupted/invalid compatibility feed, failed migration, and rollback scenarios.
 
 Evidence must separately record version detection, compatibility decision correctness, safe disable/fail-closed behavior, update application, rollback, and actual iPhone verification. A version label or compatibility table alone is not proof of runtime support.
+
+## Canonical product plan and optimization baseline (2026-12-29, consolidated)
+
+This section consolidates the product requirements into one implementation and evidence plan. It does not claim that the planned UI, runtime, optimizations, or integrations have already been implemented.
+
+### Product objective
+
+BeMod is intended to become a reliable, distributable iOS Minecraft Bedrock MOD platform for ordinary users and third-party MOD developers. The goal is broader than proving one diagnostic MOD: users should be able to manage compatible MODs and data packs, while developers should have a documented and versioned SDK/API with safe, verified capabilities.
+
+### Required app shell and navigation
+
+- The Mod Menu must have a persistent left-side navigation rail/sidebar with at least two first-class destinations: **Mods** and **Settings**.
+- The right/main content area changes when the selected destination changes. The navigation must remain usable on the target iPhone screen; adapt width/collapse behavior for compact layouts without removing either destination.
+- Mods is the management workspace: native MODs, external packages, search/filter, details, status, compatibility, dependencies/conflicts, permissions, install/update/enable/disable/remove and diagnostics.
+- Settings is a real functional screen, not a placeholder. It must include:
+  - General/UI preferences.
+  - Package directory and Files visibility/status.
+  - Update checks, auto-download policy, network safeguards, and Stable/Beta/Developer channel.
+  - Minecraft host version/build fingerprint and BeMod/API/runtime compatibility.
+  - Permission and safety controls.
+  - Logs, diagnostics, exportable support information and recovery tools.
+  - Cache/storage management and backup/restore where supported.
+  - Installed host, loader, API/ABI, SDK metadata and runtime versions.
+- Persist settings with versioned defaults/migration and make each visible control affect the relevant subsystem. Do not expose nonfunctional switches.
+- Existing source audit at branch head 07191a51: ModMenuView.swift is still a single Mods-oriented screen; no left-side Mods/Settings navigation or functional Settings screen is implemented. This is a required UI task, not completed work.
+
+### Full product subsystems
+
+1. **Host and native loader**
+   - Preserve the currently verified Minecraft launch and built-in Mod Menu behavior.
+   - Keep native Framework MODs embedded in the signed IPA. Never represent arbitrary downloaded native Mach-O/Framework code as an ordinary external install.
+   - Harden lifecycle, load ordering, error isolation, thread boundaries, logging, compatibility and rollback.
+2. **External .bemod packages**
+   - Versioned manifest, safe ZIP preflight/extraction, path/symlink/size checks, hashes/signatures, ID/version validation, dependencies/conflicts, host/API/runtime compatibility and permissions.
+   - Package storage/validation/import is distinct from execution. Implement and integrate a supported WASM runtime before claiming external executable MOD support.
+   - Desired next-launch activation state must remain distinct from runtime-active state. Never label a stored WASM package as running.
+3. **Files app integration**
+   - Expose a stable canonical package location through iOS Files using verified Info.plist/document-sharing settings and a documented directory model.
+   - User must be able to add, delete, move and organize package files in the ordinary Files app. Reconcile external changes on app activation/rescan; revalidate files and clear stale activation for missing/corrupt/incompatible packages.
+   - Decide and document one authoritative storage model (directly exposed canonical store or a Files-visible incoming/export directory reconciled with private storage); avoid duplicate/confusing copies.
+   - Test external delete, move, replace, corrupt, duplicate and interrupted import. Picker UI alone does not satisfy this requirement.
+4. **Runtime and security**
+   - Select and integrate a maintained WASM runtime compatible with the iOS deployment target and build pipeline.
+   - Restrict host imports to allowlisted, versioned capabilities; no unrestricted WASI filesystem/network by default.
+   - Implement permission checks, resource/time limits, safe game-thread scheduling, lifecycle, failure isolation and compatibility rejection.
+5. **Minecraft API and SDK**
+   - Fingerprint supported Minecraft builds and implement a build-specific game adapter.
+   - Define a canonical versioned capability schema, API/ABI negotiation, required/optional capability handling, permissions, thread contracts, errors and lifecycle.
+   - Generate/synchronize headers, docs, templates, sample MODs and tests from canonical schema where practical.
+   - Current BIModAPI.h is a draft lifecycle ABI only; it has no verified player/world/entity/tick/render/gameplay API. Do not advertise those capabilities before implementation and device verification.
+   - Turn HelloMod from lifecycle diagnostic into the first useful user-visible SDK example once a safe capability exists.
+6. **Data packs**
+   - Keep .bedatapack separate from executable .bemod packages. Define schema, validation, storage, dependency/conflict, enable/disable, update, remove and rollback.
+   - Define the Bedrock application path and supported semantics. Treat .mcpack/.mcaddon as explicit adapters only after compatibility is demonstrated; do not equate Java datapacks with Bedrock packs.
+7. **Updates**
+   - Build a real client around a trusted signed feed: key provisioning/rotation/revocation, release notes, compatibility/permission review, bounded download, hash/signature checks, staging, atomic apply, health check, rollback and diagnostics.
+   - Support stable/beta/developer channels and user-controlled automatic checks/downloads with network safeguards.
+   - Keep package, data pack, compatible interpreted runtime/metadata, SDK tooling and host IPA updates distinct. Native host/API/framework changes require a new signed IPA and reinstall; do not promise silent native self-update.
+   - Minecraft itself can update independently: detect build fingerprint, re-evaluate every MOD/data pack, fail closed on unknown/unsupported builds, explain incompatibility, and recover safely.
+8. **Developer/distribution experience**
+   - Provide SDK documentation, sample projects, validation/lint/package tools, compatibility reports, migration/deprecation guidance and release process.
+   - Make the workflow approachable for beginners and keep the package format/tooling reproducible.
+
+### Optimization is a cross-cutting requirement
+
+Optimization must be performed alongside feature work, not postponed until the end. Measure before/after where practical and avoid speculative micro-optimizations.
+
+- **Startup and UI responsiveness:** avoid blocking the main/game thread; lazy-load nonessential views; move archive work, validation, discovery and expensive I/O off the UI thread; avoid repeated scans; keep navigation and list interactions responsive.
+- **Runtime performance:** budget per-frame work; schedule game-thread operations safely; avoid unnecessary allocations, copies, polling and redundant callbacks; batch events; profile CPU and frame-time impact of MODs.
+- **Memory:** bound caches and queues; release resources on disable/unload; detect retained objects/leaks; limit MOD memory and runtime resources; handle low-memory warnings.
+- **Storage and I/O:** incremental/differential scans, metadata caching with invalidation, bounded archive processing, atomic writes, safe cleanup, and no duplicate package copies.
+- **Reliability:** isolate MOD failures, recover interrupted installs/updates, prevent stale activation, protect user data, and provide actionable diagnostics.
+- **Battery/network:** avoid frequent background polling, support manual checks and user-controlled intervals, use conditional/delta downloads where feasible, respect metered/low-power conditions.
+- **Build/CI:** deterministic dependency resolution, pinned build actions, artifact provenance/checksums, focused tests, avoid unnecessary CI runs, and keep IPA packaging separate from source/CI validation.
+- **UI quality:** compact iPhone layout, accessible controls, stable navigation, clear loading/empty/error states, and no expensive work during view rendering.
+
+### Canonical status vocabulary
+
+Every requirement must be tracked independently with one of these evidence states:
+- **Planned** — agreed requirement/design, no implementation evidence.
+- **Source implemented** — code exists, but execution/test is not established.
+- **Tests passed** — relevant automated tests passed.
+- **CI passed** — exact commit passed the relevant complete workflow.
+- **Device verified** — exact behavior was confirmed on the user's iPhone.
+- **Blocked / needs audit** — known issue, missing evidence, or unresolved design decision.
+
+Do not promote a status because a nearby commit, old CI run, source comment, UI label, or unrelated device milestone exists.
+
+### Reconciled snapshot at 2026-12-29 19:04 JST
+
+- Implementation repository: https://github.com/370kanato/Bedrock-iOS-ModLauncher
+- Memo repository: https://github.com/370kanato/Chatgpt-memo
+- Active feature branch: feature/bemod-package-import-20261228
+- PR #9: open, draft, unmerged; head 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc; base audit/installable-mod-packages-20261228.
+- Actions run 52488929581 for that exact head: completed success. The build job's 17 substantive steps (toolchain, Swift tests, packager syntax, Bootstrap, ModMenu, invariants, HelloMod, provenance/checksums, artifacts and packaging inputs) succeeded. This is CI evidence only; it is not a new IPA build, signing, SideStore install, Files app test or runtime execution.
+- Latest inspected ModMenuView.swift still contains a single Mods-oriented view and .fileImporter. It explicitly states WASM packages are stored/validated only and runtime execution is unavailable. No left navigation or Settings screen is present in that source.
+- Latest inspected ModMenuOverlay.swift constructs the Mod Menu from the game window and package callbacks. Package discovery is dispatched off the UI task in the view; further profiling and thread-safety review are still required.
+- Latest inspected InstallableModPackageStore.swift has a Packages root under Documents/BedrockIOSMods, plus Incoming and Imported folders. It scans/imports .bemod/.zip archives when installedPackages() runs and validates stored packages. Its comment assumes Files exposure when file sharing is enabled, but the project tree audit found no standalone tracked Info.plist; document-sharing configuration is likely generated/configured in project build settings and must be explicitly inspected. Actual iPhone Files visibility and direct user file operations remain unverified.
+- Latest inspected BIModAPI.h remains explicitly draft ABI 1.1; logging, currently-null game-version callback, MOD data directory, host app version metadata and lifecycle registration only. No stable gameplay APIs.
+- Update architecture remains partial: signed manifest verification, bounded artifact download, desired activation state, install/switch coordinator, rollback and recovery journal source components exist; feed retrieval, complete UI, WASM runtime, startup health checks and full end-to-end update flow remain incomplete.
+- No established .bedatapack implementation was found in the audit.
+- Device milestone remains: user previously installed a BeMod test IPA via SideStore, launched Minecraft, entered a world and confirmed the built-in Mod Menu showed Hello MOD active. This proves that particular embedded native diagnostic MOD/host path only; it does not prove external .bemod execution, Files app workflow or the new PR #9 package path on device.
+
+### Implementation sequence and acceptance gates
+
+A. **Reconcile/foundation**
+- Keep this memo as the canonical requirements record and reconcile it against code/PR/CI before each substantial implementation slice.
+- Inspect actual app build settings, entitlements, framework linking, deployment target, current source and test coverage.
+- Freeze package/manifest/API boundaries only after tests and implementation evidence justify it.
+
+B. **Complete Files workflow vertical slice**
+- Choose the canonical storage model; configure and verify Files exposure; implement reliable rescan/reconciliation; add tests for external file mutations; verify with the user's iPhone Files app.
+- Acceptance: add/delete/move/replace from Files and BeMod reflects correct validated state, including stale activation cleanup.
+
+C. **Build the real left navigation and Settings**
+- Implement persistent Mods/Settings sidebar and compact iPhone behavior.
+- Wire real persisted settings to package storage, updates, diagnostics, permissions and compatibility.
+- Acceptance: navigation works; settings survive relaunch and demonstrably change their subsystem behavior; accessibility and UI tests pass.
+
+D. **Runtime**
+- Choose/integrate WASM engine, define sandbox/host import policy and resource budgets; execute a minimal package end-to-end.
+- Acceptance: valid sample runs, denied capability is blocked, invalid/incompatible package fails closed, runtime failure is isolated and recoverable; verify on device.
+
+E. **API/SDK and useful sample**
+- Implement the first real build-fingerprinted Minecraft capability, publish schema/headers/docs/sample/tests, then make HelloMod demonstrate it.
+- Acceptance: compatibility negotiation and permission/thread rules tested, exact Minecraft build device-verified.
+
+F. **Data packs**
+- Implement .bedatapack as separate data-only subsystem and only verified Bedrock adapters.
+- Acceptance: import, validation, application, enable/disable, update/remove/rollback and device behavior verified.
+
+G. **Updater and Minecraft-version compatibility**
+- Complete signed feed/client, settings, channels, rollback, host fingerprint compatibility checks and migration tests.
+- Acceptance: signature/hash failures, unknown Minecraft build, interrupted update, migration failure and rollback all tested; device verified.
+
+H. **Optimization and release hardening throughout**
+- Profile launch, menu, package scans/import, runtime and representative MOD workloads; track CPU/frame time, memory, I/O, battery/network and failure recovery.
+- Run focused unit/integration tests, exact-head CI, artifact/provenance/checksum checks, IPA assembly, signing, SideStore installation and device tests as separate gates.
+- Do not call the foundation frozen or the product complete until the required gates have evidence.
+
+### Immediate next actions
+
+1. Audit project build settings and document-sharing configuration; determine the exact current Files visibility behavior rather than assuming it from the store comment.
+2. Design the Mods/Settings navigation shell against the existing ModMenuView/Overlay and implement real settings persistence without breaking the current working Minecraft/HelloMod path.
+3. In parallel, add focused tests and profile the package-store rescan/import path; avoid doing runtime/API scaffolding before the runtime decision and build-fingerprint contract are explicit.
+4. Keep PR #9 draft/unmerged until review and the next end-to-end device slice justify integration. The passing CI run is not a reason by itself to merge or claim package runtime completion.
