@@ -780,3 +780,14 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Improved abandoned staging cleanup: only direct-child reserved `.bemod-staging-*` / `.incoming-*` directories older than 24 hours are removed. Fresh directories are preserved to avoid interfering with an active direct installer operation. Regression test source now checks stale cleanup, unrelated hidden directory preservation, and fresh staging preservation.
 - Latest source commit before documentation: `c50d6d617012d56ce5cf2e45d7b7a109847ce2e1`; implementation documentation commits: `fd19ae4914916f5de81ab4809e82838582aa5e55` and `6816c43279badab44779ede7c8ea59471c13becc`.
 - No tests/compiler/build/CI/IPA/sign/install/device validation was performed. Stop at the pre-build boundary as requested.
+
+
+## Final source-only pre-build handoff checkpoint (2026-12-29)
+
+- Added stronger test source for the transaction-locked activation reconciliation path: retain activation for a package currently present, clear it after simulated external Files-app removal, and leave a pending Incoming archive untouched.
+- Latest implementation branch head at this checkpoint: `6545c550a073ab8a95665cae8a918d9244a7c629` (90 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`).
+- Re-fetched the main touched source/test files and checked text-level brace balance, absence of literal escaped-newline sequences, and localized error witness placement. These checks are not a Swift parser/compiler run.
+- Updated engineering status and foundation freeze checklist to make pre-build blockers explicit. Gate 0–7 remain open.
+- Remaining major work before any claim of platform completion: compile/test the current branch after authorization; verify Files app folder visibility and import/remove behavior on the iPhone; validate the latest embedded ModMenu/Bootstrap framework path; implement the WASM runtime and safe host capability enforcement; establish stable Minecraft build adapters/game APIs; complete trusted update feed, startup health check and rollback integration; complete SDK/CLI/API contract and compatibility testing.
+- User's current instruction is to stop at the point before starting a build. No test, compiler, workflow, CI, framework build, IPA packaging/signing, install, or device validation has been run.
+- Implementation documentation commits from this checkpoint: `88472c273f5d51b5f2e2786b435d72449350215a` and `4bee7a84c28859aa2af7ca4dfb3ba9bd13a10824`.
