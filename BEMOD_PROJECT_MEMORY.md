@@ -848,3 +848,14 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Project memo was updated and re-fetched after the latest changes. Latest memo commit is `a6ab6db9c3af79f0cf0d64410f55c9713467dce2`.
 - Build/test boundary remains unchanged: no compiler, test execution, CI/workflow, Framework build, IPA packaging/signing, installation, or device validation was performed.
 - Remaining work that cannot be honestly marked complete without further implementation inputs or runtime evidence: trusted release key provisioning/rotation and feed endpoint; download-to-install/update UI integration; WASM runtime and enforced permissions/capabilities; stable Minecraft build adapter/Game APIs; startup health checks; SDK/CLI; real iPhone Files workflow validation; and all compile/test/device proof.
+
+
+## Continued pre-build cancellation and workflow hardening (2026-12-29)
+
+- Re-read this memo and continued on implementation branch `feature/bemod-settings-files-optimization-20261229`.
+- Updated `BeModArtifactDownloader` so Swift task cancellation and `URLError.cancelled` propagate as `CancellationError` rather than being misreported as a generic transport failure. The existing deferred cleanup removes incomplete staging files. This source change is uncompiled and untested.
+- Pinned the direct `actions/checkout` and `actions/upload-artifact` references in `.github/workflows/one-shot-ipa-validation.yml` to full commit SHAs, matching the regular workflow.
+- Ran direct-reference format audits on both workflows: 6/6 references in `build-hello-mod.yml` and 3/3 in `one-shot-ipa-validation.yml` were classified as full commit SHAs. This format-only check does not verify upstream commit provenance or transitive dependencies.
+- Updated `docs/ENGINEERING_STATUS.md`, `docs/UPDATE_ARCHITECTURE.md`, and `docs/FOUNDATION_FREEZE_CHECKLIST.md` with the exact changes and limitations.
+- Implementation branch comparison against base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`: 114 commits ahead, 0 behind at this checkpoint. New implementation commits in this continuation: `1b17d0859a70f71d8314d6eec3e3bde1b7f217ad` (downloader cancellation), `86fd3063c3c0e2ae80ab8e9b51adbeb4b942b95` (workflow action pins), `e954d9aaa877a84adff595423d346cc81ed7bfdd`, `119a302420e901830db76778a3606e3a62062baa`, and `ccd314b4ac2c0e466423c654e869e8b417747a49` (engineering documentation).
+- No compiler, tests, CI/workflow execution, framework build, IPA packaging/signing, install, or device validation was performed. The user's no-build/no-test restriction remains active. Foundation gates 0–7 remain open.
