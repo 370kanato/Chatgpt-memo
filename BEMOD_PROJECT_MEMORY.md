@@ -1072,3 +1072,10 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Manual framework workflow source list now includes the WASM policy and .bedatapack core files; this has not been compiled.
 - Remaining major blockers: no WASM engine integration (Wasmi 2.0.6 is only the preferred integration-spike candidate); no exact Minecraft binary fingerprint/verified Game Adapter/game APIs; updater trust root and full update health workflow incomplete; SDK init/package builder/mock host/contract tests incomplete; runtime callback crash quarantine incomplete. All source tests remain unexecuted.
 - No Swift/Rust compiler, tests, CI/Actions, framework/IPA build, signing, install, or device validation was performed. User's pre-build/pre-test boundary remains active.
+
+
+## Archive limits and freeze checklist reconciliation (2026-12-29)
+
+- Added source regression coverage for parameterized ModArchivePreflight entry-count, per-file-size, total-size, and valid custom-limit cases. Existing .bemod defaults remain the default parameters. Tests are not run.
+- Updated docs/FOUNDATION_FREEZE_CHECKLIST.md: Wasmi 2.0.6 is described only as a preferred integration-spike candidate, and .bedatapack source/store/Mod Menu import work is recorded as source implementation, not a freeze-gate pass.
+- No compilation, tests, CI, framework build, IPA, signing, install, or device validation was performed.
