@@ -768,3 +768,15 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Reviewed Settings wiring: appearance, compact card layout, identifier visibility, advanced diagnostics, removal confirmation, folder path display, manual rescan, reset, app/build metadata, and explicit not-yet-available updater/WASM/Game API status. No nonfunctional toggle was found in this section.
 - Source-only; no runtime concurrency tests, compiler checks, tests, build, Actions, IPA packaging/signing, install, or device validation.
 - Implementation documentation commits: `0d13e578f58467a0cafacda03ccb8074ffa3fb15`, `808eafea72378aed8306c8910dc1df491861f300`.
+
+
+## Activation reconciliation race fix (2026-12-29)
+
+- Static review found a race where ModMenu scanned packages, then separately acquired the coordinator transaction lock to reconcile activation. A concurrent install between those operations could be missing from the stale scan result and have its newly enabled reference removed.
+- Added `InstallableModPackageStore.installedPackageReferencesWithoutIncomingImport()` and factored installed-package discovery into a shared unlocked helper.
+- Added `InstallableModPackageUpdateCoordinator.reconcileActivation(packageStore:activationStore:)`, which holds the transaction lock and package filesystem lock while re-reading the canonical package store and reconciling activation. The no-Incoming-import behavior avoids re-entering the coordinator while its transaction lock is held.
+- Updated `ModMenuOverlay` to use the fresh locked reconciliation overload. Existing set-based reconciliation API remains available.
+- Added unexecuted test source simulating external Files-app removal while activation state is stale and verifying reconciliation does not consume a pending Incoming file.
+- Improved abandoned staging cleanup: only direct-child reserved `.bemod-staging-*` / `.incoming-*` directories older than 24 hours are removed. Fresh directories are preserved to avoid interfering with an active direct installer operation. Regression test source now checks stale cleanup, unrelated hidden directory preservation, and fresh staging preservation.
+- Latest source commit before documentation: `c50d6d617012d56ce5cf2e45d7b7a109847ce2e1`; implementation documentation commits: `fd19ae4914916f5de81ab4809e82838582aa5e55` and `6816c43279badab44779ede7c8ea59471c13becc`.
+- No tests/compiler/build/CI/IPA/sign/install/device validation was performed. Stop at the pre-build boundary as requested.
