@@ -1226,7 +1226,7 @@ All changes are source-only. No compiler, tests, CLI, Cargo build, CI, Framework
 
 Implementation branch: `370kanato/Bedrock-iOS-ModLauncher`
 Branch: `feature/bemod-settings-files-optimization-20261229`
-Latest source checkpoint: `0fe8679bab4afc44156e09ae16bf137fe1dd74e0` (Rust runtime strict deterministic limits documentation; later source commits may advance the branch).
+Latest source checkpoint: `ff2685dcd44eacc4b1c4abf21ac69438b906a330` (Wasmi concurrent compilation cap and runtime README).
 
 ### Implemented source additions (not yet built or tested)
 - `Runtime/BeModWasmRuntime`: Wasmi 2.0.6 exact dependency, Rust 1.86 toolchain pin, staticlib/rlib source, C header, opaque-handle C ABI, strict Wasmi parser/compiler limits, eager deterministic translation, no WASI, no imports, no start functions, no memory64/SIMD/bulk-memory/reference-types/multi-memory/tail-call, 16 MiB module cap, 64 MiB aggregate module-byte reservation, 256 MiB per-instance memory cap, 512 MiB aggregate reserved-memory cap, per-call fuel, stack/recursion/table/instance limits, between-call cancellation, source tests. ABI v1 only calls no-argument/no-result exports; no typed host import dispatcher or guest buffer protocol.
