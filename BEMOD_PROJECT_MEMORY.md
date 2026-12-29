@@ -732,3 +732,12 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Source commits in this continuation: `baa48e778885daa189b0af5c24767dd5138e553f`, `fe1de21b2b222bd6e559239ee66caefc08e79c23`, `bf555e95297ebbd6775b111c7fbfb3dc206bb758`, `ad12c23233ce586b379b782494c8264bb37c7a01`, `c3732443e8d07ec5968191795a153a816ed4f956`, `241a98c1d6c0dd29e1a0c6901a439fba4f75c84b`, and `4978edff4ceaaa874e6ead93d2cf48a370d964af`; engineering-status documentation commit: `f7562e5bd04428ddea762f6740440a00d0f01440`.
 - No build, compiler check, test, CI workflow, IPA packaging/signing, installation, or device validation was performed. User's explicit no-build/no-test restriction remains in force.
 - Next audit: inspect interrupted Incoming import and archive move semantics, then review SwiftUI asynchronous scan/import/remove state races. Keep tests/build gated on explicit user authorization.
+
+
+## Continued package scan sequencing review (2026-12-29)
+
+- Further static review found a UI sequencing edge case: when app activation requested a package rescan during an already-running scan, the request could be dropped by the in-flight guard.
+- Added `packageReloadRequested` to `ModMenuView`. A rescan request received during a scan is queued and retried after the current scan finishes, unless a package operation is still active. This is source-only and has not been concurrency-tested or compiled.
+- Engineering status documentation commit: `c88d914c7e47f413df0ef17fc0f98c6da2cba373`.
+- Latest implementation source commit at this point: `73fbf1c9a180bf483979eb3c70b3dc9c9fcfe5ae`; docs update commit: `c88d914c7e47f413df0ef17fc0f98c6da2cba373`.
+- No tests, compiler/build, CI, IPA packaging/signing, installation, or device validation were performed. The user's no-build/no-test restriction remains active.
