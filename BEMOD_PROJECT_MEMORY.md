@@ -901,3 +901,12 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Re-fetched and verified the project memo checkpoint after this work. Latest memo commit before this note: `b47c1f631b376a9d7400ffefd2503b9ca7011221`.
 - Branch comparison remains 160 commits ahead, 0 behind base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`.
 - This remains source/documentation-only. No Swift parser/compiler, tests, CI, workflow, build, IPA, signing, installation, or device validation was run. Do not call the branch build-ready or the requested seven areas complete.
+
+
+## Permission-store atomicity follow-up (2026-12-29)
+
+- On implementation branch `feature/bemod-settings-files-optimization-20261229`, added `ModPermissionStore.setGrantedPermissions(_:for:)` so a future consent/revocation UI can replace the complete grant set with one validation + atomic file write rather than multiple independent writes.
+- Added source tests for grant-set replacement, clear/revoke-all, and validation failure preserving the previous set.
+- Implementation commits: `8c1299dae5cc1ac487225d668f83ca63178cf07a` (store API), `0010c3fab2ebe531a9c8ba90f721a2d042e86bca` (tests), `c163686b7dbb6237ee69a27479b72f3d076d8053` (engineering status).
+- This does not complete permission consent UI, package preview/consent wiring, per-host-call enforcement, or native MOD sandboxing. The new test source remains unexecuted.
+- No compiler, tests, CI/workflow, build, IPA, signing, install, or device validation was run. The user's no-build/no-test boundary remains active.
