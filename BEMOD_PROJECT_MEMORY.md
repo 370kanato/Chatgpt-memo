@@ -691,3 +691,15 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Define a real WASM runtime and host API contract before integrating an engine; no runtime is currently selected or implemented.
 - Continue native ABI/lifecycle, Minecraft build fingerprint, Game Adapter, data-pack, updater, SDK and performance work with evidence-separated status.
 - Do not treat any new source-only change or unexecuted regression test as validated.
+
+
+## Continued source audit: state-path and Unicode archive hardening (2026-12-29)
+
+- Implementation branch: `feature/bemod-settings-files-optimization-20261229`.
+- Latest source commit before the documentation/memo update: `a31ff64c1e7c0ffd51607668d6a18e379bc5a72e`.
+- Added parent-by-parent State directory validation to activation-state and update-journal writes. Both now reject a symlinked State directory before creating or writing their JSON files.
+- Added regression test source for symlinked activation-state and journal parents; neither test has been executed.
+- Archive path collision checks now canonicalize Unicode (NFC) and apply locale-stable case folding, with a regression test source for composed/decomposed equivalent filenames. Test is unexecuted.
+- Audited Incoming import behavior: invalid/unsupported archives remain in Incoming; successful and duplicate archives move to Imported. Per-file failure reasons are not yet surfaced in the Mods UI and remain an open diagnostics/UX issue.
+- Updated `docs/ENGINEERING_STATUS.md` with these findings.
+- No build, tests, CI, IPA packaging, signing, installation, or device validation was run. Do not treat the added test sources as passing evidence.
