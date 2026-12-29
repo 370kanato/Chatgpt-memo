@@ -1051,3 +1051,14 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Static review of `.github/workflows/build-hello-mod.yml` found that the manually enumerated iOS BedrockModCore compilation sources omitted the newly added WASM host import policy and .bedatapack inspector/archive inspector/store. SwiftPM Package.swift target discovery does not fix this separate manual `swiftc` source list.
 - Added these four sources to the workflow's Core compilation list: `BeModWasmHostImportPolicy.swift`, `BeModDataPackageInspector.swift`, `BeModDataPackageArchiveInspector.swift`, and `BeModDataPackageStore.swift`.
 - This corrects source inclusion only. The workflow was not triggered and no compile/test/CI/framework/IPA/sign/install/device validation was performed.
+
+
+## .bedatapack Mod Menu integration checkpoint (2026-12-29, resumed)
+
+- Wired BeModDataPackageStore into ModMenuOverlay and ModMenuPresentation. The existing Files document picker now accepts .bedatapack alongside .bemod/.zip; .bedatapack selection bypasses executable permission consent because the format is data-only, but still runs archive preflight, extraction, manifest checks, and SHA-256 verification before storing.
+- The Mods list merges .bedatapack entries with .bemod entries but shows DATA ONLY / Not applied to Minecraft, with no next-launch enable toggle. Remove routes to the data package store. Settings displays Documents/BedrockIOSMods/DataPackages.
+- Extended InstallableModMenuEntry with isDataPackage and a prefixed identity to prevent same-ID/version collisions between data-only packages and executable MOD packages. Import updates preserve the other package type/version.
+- Added Tests/BedrockModMenuTests/InstallableModMenuEntryTests.swift. Test source is not executed.
+- Incoming-folder auto-import for .bedatapack is still absent; import is via the picker. No resource adapter, activation, or Minecraft application exists.
+- Updated docs/DEVELOPER_GUIDE.md, docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md, docs/BEDATAPACK_FORMAT.md, and docs/ENGINEERING_STATUS.md.
+- No compiler, tests, CI/Actions, framework build, IPA, signing, install, or device validation occurred.
