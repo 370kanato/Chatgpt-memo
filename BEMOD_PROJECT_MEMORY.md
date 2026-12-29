@@ -703,3 +703,11 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Audited Incoming import behavior: invalid/unsupported archives remain in Incoming; successful and duplicate archives move to Imported. Per-file failure reasons are not yet surfaced in the Mods UI and remain an open diagnostics/UX issue.
 - Updated `docs/ENGINEERING_STATUS.md` with these findings.
 - No build, tests, CI, IPA packaging, signing, installation, or device validation was run. Do not treat the added test sources as passing evidence.
+
+
+## Continued read-path audit: state and journal ancestor validation (2026-12-29)
+
+- Implementation branch now includes source commit `3698544aefd086c4cc68250cf63281a710f1e43f` plus the engineering-status documentation update.
+- Activation configuration and update-journal reads validate their parent State directory and immediate ancestor when present, rejecting symlink-based redirection before reading JSON.
+- Added unexecuted regression test sources for both activation and journal reads through a symlinked State directory. Previous write-side symlink-parent tests remain unexecuted as well.
+- No compiler validation, tests, build, CI, IPA, signing, installation, or device verification was performed.
