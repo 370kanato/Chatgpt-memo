@@ -324,3 +324,16 @@ Design requirements:
 - Add automated compatibility tests: old MOD against new host API, new MOD against older host, missing optional/required capabilities, schema migration, interrupted download, signature/hash failure, rollback, and migration/deprecation warnings.
 
 Completion evidence must separately identify: API schema updated, SDK generated/released, update feed published, client downloaded/verified/applied it, compatibility tests passed, and device verified. A manifest or updater UI alone is not proof that native API functionality has been added.
+
+## Files app package visibility and direct file management (2026-12-29, user-confirmed)
+
+The user requires installed MOD package files to be directly visible in the iPhone Files app, with the ability to delete and organize those files there. This is a core platform foundation requirement, not merely a convenience.
+
+Required behavior:
+- Expose a stable, user-visible BeMod package directory through the iOS Files app (using the correct app document-sharing configuration and directory layout).
+- Show installed MOD package files in Files, with clear package names and predictable locations; keep native host-embedded Framework MODs clearly distinguished because they are not ordinary removable package files.
+- Allow the user to delete or organize package files directly in Files. BeMod must rescan/reconcile the package store when it next becomes active and accurately reflect externally deleted, moved, or changed packages.
+- Handle external file changes safely: validate packages again, reject malformed/tampered files, detect missing dependencies/conflicts, clear stale activation state, and never leave a missing package marked active.
+- Define whether the canonical store is directly exposed or whether a dedicated Files-visible import/export directory is reconciled into the private store. Choose and document one authoritative model; avoid duplicate copies and confusing state.
+- Do not tell the user to use the in-app file picker as a substitute; the user has already said that flow did not work and specifically wants ordinary Files app operations.
+- Evidence gates: source implementation, Info.plist/document-sharing configuration inspection, automated reconciliation tests (delete/move/replace/corrupt/duplicate), CI build, and actual iPhone Files app verification must be recorded separately. Do not claim this works on device until verified.
