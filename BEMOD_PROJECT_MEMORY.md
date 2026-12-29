@@ -868,3 +868,11 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Updated ENGINEERING_STATUS, UPDATE_ARCHITECTURE, and FOUNDATION_FREEZE_CHECKLIST to record the fix and its validation status.
 - Implementation commits: `c182414ae5ce5ac1359cbb4e323ce5527681111b` (signature input bound), `1234a57c3b87f856e63de6553b1e9cf58f91e94c` (regression test), `b48ce8be5aa1849d0b1c0ae34d7b2d1a4c32fd85`, `51961eb6f6ac3dcab280c58ab634fca6e406ef56`, and `e9939bea414d40e4caf2befb4b00486039a43d36` (documentation).
 - No compiler, tests, CI/workflow, framework build, IPA packaging/signing, install, or device validation was performed. Gate 0–7 remain open.
+
+
+## Release verifier negative-test precision (2026-12-29)
+
+- Tightened the malformed Ed25519 signature regression test to assert the exact `invalidSignature` error.
+- Corrected the unknown-signing-key test fixture to provide a valid-length 64-byte signature so the verifier reaches the unknown-key check rather than stopping at the earlier signature-length guard.
+- Updated engineering status, update architecture, and foundation checklist. Test source remains unexecuted; no compiler/build/CI/device validation.
+- Implementation test commit: `041fa0e5d678b82d19a466449bf3d683af0bdd78`.
