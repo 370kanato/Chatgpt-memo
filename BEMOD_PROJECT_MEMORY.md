@@ -1099,3 +1099,9 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
   - `docs/ENGINEERING_STATUS.md` commit `038b6c9bee6960a895106646721778e758d3f090`
 - No Wasmi dependency, Cargo project/lockfile, Rust bridge, Package.swift linkage, compiler, tests, CI/Actions, IPA, signing, installation or device validation was performed. The .bemod WASM path remains inert and the Swift host-policy type remains authorization scaffolding only.
 - Explicit user boundary remains: do not build, test, compile, run CI/workflows, package/sign IPA, install or perform device validation until the user explicitly authorizes it.
+
+## Wasmi audit checklist reconciliation (2026-12-29)
+
+- Added the source-audit gates to `docs/FOUNDATION_FREEZE_CHECKLIST.md` at implementation commit `79a02317a19c3b60c293b3ca1810056250ce2176`. Source research is checked; Rust bridge, host callback enforcement, tests, and authorized validation remain unchecked.
+- Current implementation branch comparison after the documentation-only audit commits: 275 commits ahead, 0 behind, 54 changed files against base `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`. The latest documentation commit is `79a02317a19c3b60c293b3ca1810056250ce2176`. Counts remain history metrics only.
+- Re-fetched the updated Wasmi decision, engineering status, foundation checklist, and this project memo after writes. The WASM runtime is still not integrated and no build/test/CI/device operation was performed.
