@@ -1186,3 +1186,19 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Fixed the calculation to include all directory prefixes below the package root. Added `testInspectsValidNestedResourceDirectory` using `Resources/models/entity.json`; the existing valid localization test covers the direct-child case.
 - Implementation commits: validator `57a02ca3058305dc74a1b21ff0a06bb534419631`; regression test `1d45d63519c8aab82d04de52409949bd81f13ffa`; checklist `9e1554304b222ac5ddf81b5b649590726ea25f15`; engineering status `33ba8c0324ed80d523e5295c2b6b81e8b6a759c3`.
 - Tests are not executed. No compiler, CLI, CI, Cargo build, Framework/IPA build, signing, installation, or device validation was run. This is source-only work and does not resolve WASM runtime, verified Minecraft adapter, updater trust lifecycle, SDK/mock-host contract, native callback crash quarantine, or data-package activation.
+
+
+## Parallel six-workstream pass (2026-12-30)
+
+User asked to advance workstreams 1–6 in parallel. Continued source-only work on implementation branch `feature/bemod-settings-files-optimization-20261229`.
+
+1. WASM: added `BeModWasmHostCallBudget` to `Sources/BedrockModCore/BeModWasmHostImportPolicy.swift`. It is thread-safe and bounds per-invocation callback count, aggregate payload bytes, and host work units, with overflow/exhaustion rejection and non-mutating failed charges. Added source tests for aggregate exhaustion, invalid limits, and overflow in `Tests/BedrockModCoreTests/BeModWasmHostImportPolicyTests.swift`. Not wired into a real runtime/dispatcher; Wasmi staticlib, Cargo.lock, C ABI, typed import checks, guest memory safety, real fuel/memory/stack enforcement, and iOS linking remain open.
+2. Game Adapter: no verified target Minecraft binary fingerprint, symbols, API map, or game-thread hook evidence found. Do not fabricate hooks/offsets; implementation remains blocked pending actual binary evidence and reversible integration proof.
+3. Data activation: `.bedatapack` remains stored data-only. No enable toggle or fake adapter added; Minecraft activation requires verified resource registration and rollback semantics.
+4. Updater: removed public arbitrary URLSession injection from `BeModReleaseFeedClient`; its public initializer now always builds an ephemeral URLSession with the same-origin HTTPS redirect delegate. Production trust-root provisioning/rotation/revocation, durable sequence state, endpoint/channel, artifact transport policy, install integration, and post-update health remain open.
+5. SDK: `bemod-package inspect|validate` now rejects symlink (including dangling symlink) and non-regular input paths before reading. CLI not built/run. Init templates, sample ABI module, API negotiation, mock host, contract/migration/release tooling remain open.
+6. Crash quarantine: existing marker only covers synchronous native startup and skips all native MODs on recovery; it does not catch later callbacks or process-fatal native crashes. Per-MOD attributable callback quarantine remains open.
+
+Implementation commits: CLI input hardening `433b0a18fb33124d76108dedaf8f85e7f7eee7e6`; updater redirect-session hardening `65d1766103b57105ca5168ab449393451e28deb6`; host budget `cb2f60541b72873c58d6ddb53cc0310b4d2045f9`; host budget tests `f1c84e7d09786a634a26bd14126b39e6f69f6d7c` and `521d660b07118f7979d79d5c4bbb4161fa14a625`; engineering status `2e6f7ba2dbfe47d78bb8e4e4cd1546cf9628cf40`; checklist `cab02a07f058e592149605490d559e1ab5701564`.
+
+All changes are source-only. No compiler, tests, CLI, Cargo build, CI, Framework/IPA build, signing, installation, or device validation was run. Conditional build authorization remains inactive because substantial blockers remain.
