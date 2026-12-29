@@ -1044,3 +1044,10 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Updated `docs/BEDATAPACK_FORMAT.md`, `docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md`, `docs/DEVELOPER_GUIDE.md`, and `docs/ENGINEERING_STATUS.md` to distinguish source implementation from missing UI/runtime/device evidence.
 - .bedatapack status: inspect/extract/CLI and core store source exist; no Mod Menu/Files picker integration, Incoming auto-import, activation/deactivation, rollback UI, resource-type allowlist, Minecraft Bedrock resource adapter, or in-game application.
 - No Swift compilation, tests, CI/Actions, IPA, signing, install, or device validation was performed. The pre-build/pre-test restriction remains active.
+
+ 
+## Embedded framework source-list fix (2026-12-29, resumed)
+
+- Static review of `.github/workflows/build-hello-mod.yml` found that the manually enumerated iOS BedrockModCore compilation sources omitted the newly added WASM host import policy and .bedatapack inspector/archive inspector/store. SwiftPM Package.swift target discovery does not fix this separate manual `swiftc` source list.
+- Added these four sources to the workflow's Core compilation list: `BeModWasmHostImportPolicy.swift`, `BeModDataPackageInspector.swift`, `BeModDataPackageArchiveInspector.swift`, and `BeModDataPackageStore.swift`.
+- This corrects source inclusion only. The workflow was not triggered and no compile/test/CI/framework/IPA/sign/install/device validation was performed.
