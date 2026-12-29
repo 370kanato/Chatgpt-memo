@@ -837,3 +837,14 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Added both files to the explicit BedrockModCore Framework compile source list so the release security primitives are not omitted from that Framework assembly path.
 - Inspected workflow triggers: push/PR runs are limited to `audit/**`; current feature branch is outside that filter. No workflow dispatch or execution occurred.
 - This edit remains uncompiled. No tests, CI, framework build, IPA packaging/signing, installation, or device validation was performed.
+
+
+## Latest pre-build checkpoint (2026-12-29)
+
+- Latest implementation branch head: `f74f1e2fe62a49281b71e52b1257c6562fdb80a8`.
+- Branch comparison against `07191a51d2990f1bf4d2bced51b66f6fa4cf61bc`: 109 commits ahead, 0 behind.
+- Final source re-fetch checks confirmed the downloader, manifest verifier, both related test files, and the three updated engineering documents are present at the branch tip. Raw brace counts are balanced and no literal escaped-newline sequences were found in the reviewed Swift source/test files. This is text-level inspection only, not Swift parsing or compilation.
+- Manual Framework source list was re-fetched and confirmed to include both release manifest verifier and artifact downloader. The workflow was not dispatched or executed.
+- Project memo was updated and re-fetched after the latest changes. Latest memo commit is `a6ab6db9c3af79f0cf0d64410f55c9713467dce2`.
+- Build/test boundary remains unchanged: no compiler, test execution, CI/workflow, Framework build, IPA packaging/signing, installation, or device validation was performed.
+- Remaining work that cannot be honestly marked complete without further implementation inputs or runtime evidence: trusted release key provisioning/rotation and feed endpoint; download-to-install/update UI integration; WASM runtime and enforced permissions/capabilities; stable Minecraft build adapter/Game APIs; startup health checks; SDK/CLI; real iPhone Files workflow validation; and all compile/test/device proof.
