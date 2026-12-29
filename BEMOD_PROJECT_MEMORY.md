@@ -1002,3 +1002,12 @@ Actual GitHub changes on implementation branch `feature/bemod-settings-files-opt
 - No compilation, test execution, CI/workflow, build, IPA, signing, install, or device validation was performed.
 
 Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM interpreter; implement actual module validation/instantiation/fuel/interrupt/memory/stack limits and host import dispatch through this policy; add engine-specific tests/fuzzing. Minecraft identity/Game Adapter remains absent pending exact binary fingerprint and verified symbols/threading. Updater still needs trust root lifecycle, configured endpoint/channel, UI/schedule, full feed-download-install-health integration. SDK/CLI still needs project init/template, reproducible package build, mock host, API contract tests and version negotiation. `.bedatapack` needs archive inspector, checksum verification, staged store, asset adapter and tests. Source-wide consistency audit and pre-build checklist remain.
+
+
+## WASM host-policy authorization audit fix (2026-12-29, continued)
+
+- Re-reviewed the new per-call host import authorization path and found that imports without a required permission returned early. That skipped MOD-ID validation and bypassed the common permission-store read/error path.
+- Fixed `BeModWasmHostImportPolicy.authorizeCall` so every registered import, including permission-free logging-style imports, passes through `ModPermissionStore.authorize` with an empty permission list when appropriate. Invalid MOD identities and unavailable/corrupt permission stores now fail closed; missing required grants remain explicit permission denials.
+- Added a source regression test for invalid MOD identity on a permission-free import.
+- Commits: `206755ba1232aa6a3ad00ee9a3fbac88a5fbfb0c` (policy) and `2f88752973d05f82aabcf70527d1ae0eaefb0bc1` (test).
+- Re-fetched and inspected the edited source/test after writing. Test is NOT executed; no compiler, CI, build, IPA, signing, install, or device validation was performed. This remains authorization scaffolding only; no WASM engine or runtime enforcement is integrated.
