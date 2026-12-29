@@ -1079,3 +1079,12 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Added source regression coverage for parameterized ModArchivePreflight entry-count, per-file-size, total-size, and valid custom-limit cases. Existing .bemod defaults remain the default parameters. Tests are not run.
 - Updated docs/FOUNDATION_FREEZE_CHECKLIST.md: Wasmi 2.0.6 is described only as a preferred integration-spike candidate, and .bedatapack source/store/Mod Menu import work is recorded as source implementation, not a freeze-gate pass.
 - No compilation, tests, CI, framework build, IPA, signing, install, or device validation was performed.
+
+
+## Latest pre-build source-only compare (2026-12-29)
+
+- Implementation branch feature/bemod-settings-files-optimization-20261229 compares 271 commits ahead, 0 behind, 54 changed files against base 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc. This is not a readiness score.
+- Latest engineering status commit: 6f0811e51488fe4693e32bd45b86e5a7302219c3.
+- .bedatapack now has source-level inspection/extraction, store install/list/remove, CLI inspection, Mod Menu Files-picker import/list/remove, and docs/checklist. Tests exist but remain unexecuted; no in-game adapter or activation exists.
+- WASM runtime remains the critical unresolved blocker: Wasmi 2.0.6 is only a preferred candidate, not integrated or iOS-built. Minecraft build fingerprint/Game Adapter and updater trust-root/health integration are also incomplete.
+- No compiler, tests, CI/Actions, framework/IPA build, signing, installation, or device validation occurred. Keep the explicit pre-build/pre-test boundary until user authorizes it.
