@@ -617,3 +617,39 @@ This entry supersedes earlier progress snapshots for the implementation branch b
 ### Standing collaboration rule
 
 At the start of each substantial BeMod work session, read this memo and reconcile it with the current implementation branch. After each work session, append factual source changes, commit/head, tests/build status, verified behavior, and remaining gaps to this memo. Never record an unrun test/build as passed or treat a source change as device-verified.
+
+
+## Continued engineering update: serialized recovery and Settings maintenance (2026-12-29)
+
+The assistant re-read this memo at the start of this continuation and reconciled it against the feature branch before editing.
+
+### Latest implementation checkpoint
+
+- Repository: https://github.com/370kanato/Bedrock-iOS-ModLauncher
+- Branch: feature/bemod-settings-files-optimization-20261229
+- Latest head at this checkpoint: 6575416d6cb94ba84a90727c13a1bca8178a5e65
+- No PR was created or changed.
+- No build, test, CI workflow, IPA package/sign, or device install was performed. The user's no-build/no-test authorization boundary remains active.
+
+### Additional source changes
+
+- Added coordinator-level \`recoverIfNeeded\` and routed ModMenu startup journal recovery through it, so recovery is serialized under the same process-wide transaction lock as package install/remove.
+- Wrapped activation rollback in that same transaction lock.
+- Updated the legacy journal recovery regression test to call the coordinator entry point rather than bypassing it.
+- Hardened ModMenu package UI sequencing: import is disabled during package scans, package removal is disabled during scans, and successful/failed import or removal is followed by a fresh package scan so the UI reconciles against disk state.
+- Expanded Settings with a reset-display-preferences action (confirmation required), app version/build metadata, and the State directory path. Existing settings remain persisted and connected to actual UI behavior.
+- Updated docs/ENGINEERING_STATUS.md to reflect these changes.
+
+### Static source review observations
+
+- Coordinator lock order is transaction lock then package-store recursive filesystem lock, then activation/journal store locks. The package store releases its filesystem lock before entering the incoming-import coordinator path, avoiding the obvious filesystem-lock/transaction-lock inversion in that path.
+- Activation configuration writes use atomic Data writes and restrictive file permissions.
+- These are source-level observations only, not race-tested or compiler-validated findings.
+
+### Outstanding validation
+
+- The SwiftUI view has not been compiled; iOS 15 API compatibility, the alert/confirmation dialog interaction, accessibility, and actual iPhone layout remain unverified.
+- The new coordinator recovery and UI sequencing changes have not been exercised by tests.
+- Files app direct folder operations remain unverified on the installed iPhone.
+- Profiling, incremental package scan/cache, full WASM runtime, gameplay API/SDK, data packs, complete signed updater and device compatibility checks remain open.
+- Do not build/test/CI/IPA/sign/install until the user explicitly authorizes it.
