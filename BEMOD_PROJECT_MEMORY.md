@@ -1023,3 +1023,15 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Researched Wasmi 2.0.6 as the preferred WASM integration-spike candidate. Documented fuel, stack/recursion, memory/resource limits, explicit Linker imports/no WASI, iOS Rust target Tier 2 status, staticlib bridge requirements, and that the current 2.x major is not covered by the older audit entries. Not pinned or integrated; .bemod WASM still cannot execute.
 - Updated `docs/WASM_RUNTIME_DECISION.md`, `docs/BEDATAPACK_FORMAT.md`, and `docs/ENGINEERING_STATUS.md`.
 - No compilation, tests, Cargo build, CI/Actions, IPA, signing, install, or device validation was run. User's explicit pre-build/pre-test boundary remains active.
+
+ 
+## .bedatapack archive inspection and CLI checkpoint (2026-12-29, resumed)
+
+- Added `Sources/BedrockModCore/BeModDataPackageArchiveInspector.swift`: bounded raw ZIP central-directory validation, ZIP entry metadata/path/symlink/compression/size preflight, private staging extraction, strict extracted-directory validation, then move only after checksum and manifest validation succeed. This is inspect/extract only, not install/activation.
+- Parameterized `ModArchivePreflight.validate` with default-preserving limits so .bedatapack can use 8,192 archive entries, 16 MiB per file, and 256 MiB total while existing .bemod callers retain their original defaults.
+- Updated `bemod-package inspect <archive.bedatapack>` to validate/extract and emit a JSON report with package identity, content kind, file count, SHA-256 verification, and `appliedToMinecraft=false`.
+- Added source tests for valid .bedatapack ZIP extraction and file/directory prefix collision. Together with prior tests: valid extracted package, checksum mismatch, unlisted file, traversal, prefix collision, ZIP extraction. None have been executed.
+- Hardened destination handling against a symlink destination.
+- Updated `docs/BEDATAPACK_FORMAT.md` and `docs/ENGINEERING_STATUS.md`.
+- Still missing: managed store install/remove/rollback, Files Incoming import and UI, activation, resource type allowlists, verified Minecraft Bedrock resource adapter, and device validation. .bedatapack is inspectable, not yet an in-game feature.
+- No compiler, tests, Cargo build, CI/Actions, IPA, signing, install, or device validation was run.
