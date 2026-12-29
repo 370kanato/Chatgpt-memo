@@ -1062,3 +1062,13 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Incoming-folder auto-import for .bedatapack is still absent; import is via the picker. No resource adapter, activation, or Minecraft application exists.
 - Updated docs/DEVELOPER_GUIDE.md, docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md, docs/BEDATAPACK_FORMAT.md, and docs/ENGINEERING_STATUS.md.
 - No compiler, tests, CI/Actions, framework build, IPA, signing, install, or device validation occurred.
+
+
+## Pre-build source reconciliation after data package UI wiring (2026-12-29)
+
+- Implementation branch: feature/bemod-settings-files-optimization-20261229. Latest engineering status commit: e2f932be8ec224acd7ae8bda1b096bda5c457cdb.
+- GitHub compare against base 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc reports 266 commits ahead, 0 behind, 55 changed files. This is not a readiness score.
+- .bedatapack now has source for strict manifest/file-set/SHA checks, bounded ZIP preflight and extraction, CLI inspection, a local validated install/list/remove store, and Mod Menu Files-picker import/list/remove with a DATA ONLY status. It is not activated or applied to Minecraft. Incoming auto-import, resource-type allowlist, verified Bedrock resource adapter, and device proof remain missing.
+- Manual framework workflow source list now includes the WASM policy and .bedatapack core files; this has not been compiled.
+- Remaining major blockers: no WASM engine integration (Wasmi 2.0.6 is only the preferred integration-spike candidate); no exact Minecraft binary fingerprint/verified Game Adapter/game APIs; updater trust root and full update health workflow incomplete; SDK init/package builder/mock host/contract tests incomplete; runtime callback crash quarantine incomplete. All source tests remain unexecuted.
+- No Swift/Rust compiler, tests, CI/Actions, framework/IPA build, signing, install, or device validation was performed. User's pre-build/pre-test boundary remains active.
