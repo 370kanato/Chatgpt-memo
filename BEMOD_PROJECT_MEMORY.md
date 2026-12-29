@@ -1035,3 +1035,12 @@ Remaining required work: select and vendor a maintained iOS arm64 no-JIT WASM in
 - Updated `docs/BEDATAPACK_FORMAT.md` and `docs/ENGINEERING_STATUS.md`.
 - Still missing: managed store install/remove/rollback, Files Incoming import and UI, activation, resource type allowlists, verified Minecraft Bedrock resource adapter, and device validation. .bedatapack is inspectable, not yet an in-game feature.
 - No compiler, tests, Cargo build, CI/Actions, IPA, signing, install, or device validation was run.
+
+ 
+## .bedatapack managed store checkpoint (2026-12-29, resumed)
+
+- Added `Sources/BedrockModCore/BeModDataPackageStore.swift` with default app-owned path `Documents/BedrockIOSMods/DataPackages/<id>/<version>`, validated archive install, list/discovery with revalidation, exact-version remove, duplicate-version rejection without replacing existing data, process-wide filesystem serialization, safe one-level directory creation, same-filesystem staging, and cleanup of stale private staging directories.
+- Added source tests for install/list/remove and duplicate-install preservation. Tests are not run.
+- Updated `docs/BEDATAPACK_FORMAT.md`, `docs/MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md`, `docs/DEVELOPER_GUIDE.md`, and `docs/ENGINEERING_STATUS.md` to distinguish source implementation from missing UI/runtime/device evidence.
+- .bedatapack status: inspect/extract/CLI and core store source exist; no Mod Menu/Files picker integration, Incoming auto-import, activation/deactivation, rollback UI, resource-type allowlist, Minecraft Bedrock resource adapter, or in-game application.
+- No Swift compilation, tests, CI/Actions, IPA, signing, install, or device validation was performed. The pre-build/pre-test restriction remains active.
