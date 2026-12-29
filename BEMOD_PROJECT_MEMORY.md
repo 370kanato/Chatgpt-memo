@@ -967,3 +967,16 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Reconciled the older freeze-checklist summary so it no longer implies that permission consent UI is still missing or that startup interruption recovery has not begun. The remaining unchecked work is per-host-call WASM permission enforcement/runtime sandbox and post-startup runtime crash monitoring/quarantine.
 - Latest implementation commit: d0eb6bc9dcdb6fbb3e3e69f29460de9569bc711b.
 - This is still source/documentation-only. No compiler, tests, CI/workflow, Framework build, IPA, signing, install, or device validation was run. The branch must not be called buildable until compilation and validation are explicitly authorized and actually pass.
+
+
+## Comprehensive unfinished-work audit (2026-12-29, 21:13 JST)
+
+- Re-read the implementation branch's FOUNDATION_FREEZE_CHECKLIST.md, ENGINEERING_STATUS.md, WASM_RUNTIME_DECISION.md, MOD_PACKAGE_AND_RUNTIME_ARCHITECTURE.md, API_CAPABILITY_REGISTRY.md, Package.swift, current native ABI header, Bootstrap C source, package inspector, runtime load-plan builder, CLI, and developer guide.
+- Current implementation branch compares as 204 commits ahead and 0 behind base 07191a51d2990f1bf4d2bced51b66f6fa4cf61bc. This is only a commit count; it does not imply buildability or completeness.
+- Permission consent/revocation and synchronous startup interruption safe-mode guard have source integrations described in prior entries. Incoming auto-import still cannot show interactive consent; post-startup runtime crash monitoring/quarantine is absent.
+- WASM remains inert/static-only: no runtime selected/integrated, parser/instantiator, bounded execution policy, no-WASI host environment, host import table, or per-call permission enforcement. The runtime decision document explicitly rejects choosing an engine without iOS arm64 interpreter support, no-JIT guarantee, budgets, license/provenance/security review.
+- Minecraft game API remains absent: ABI get_game_version is NULL; no executable fingerprint, verified build adapter, symbol proof, game-thread scheduler, or real player/world/entity/render API. Do not invent offsets or claim API availability.
+- Updater remains partial: verifier, bounded HTTPS feed transport, downloader/hash, and transaction journal exist; trust root provisioning/rotation/revocation, production endpoint/channel configuration, UI/scheduling, full feed-to-install wiring, and health validation remain.
+- SDK/CLI remains partial: inspect/validate only. Template/init, deterministic package builder, mock host, contract tests, stable API version negotiation, and full developer toolchain remain. .bedatapack remains unimplemented.
+- Updated implementation docs/ENGINEERING_STATUS.md with this comprehensive evidence-separated audit in commit 9f9d2b3574c35a68d5d11290669af613360fd296. No source runtime/API implementation was falsely claimed.
+- No compiler, tests, CI/workflow, Framework build, IPA, signing, installation, or device validation was run. The user's explicit boundary against build/test remains active. User has now requested all unfinished work be completed; continue source implementation, but do not cross the existing build/test boundary unless explicitly authorized.
