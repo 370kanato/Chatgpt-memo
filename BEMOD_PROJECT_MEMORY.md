@@ -719,3 +719,16 @@ The memo was re-read at the start of this work session. The user asked to contin
 - Journal `clear()` now validates the parent State directory and its immediate ancestor before validating or deleting the journal file. This closes a separate cleanup path that could otherwise follow a symlinked parent.
 - Added an unexecuted regression test that attempts journal cleanup through a symlinked State directory and verifies the external journal remains present.
 - Engineering status documentation updated. No compiler validation, tests, build, CI, IPA, signing, installation, or device verification was run.
+
+
+## Continued Incoming archive diagnostics (2026-12-29)
+
+- Re-read this memo before continuing and reconciled it with the implementation branch.
+- Implementation branch: `feature/bemod-settings-files-optimization-20261229`.
+- Added `IncomingModArchiveIssue` and `InstallableModPackageScanResult`; `installedPackagesWithImportReport()` now returns installed packages together with per-file Incoming import failures. Existing `installedPackages()` remains available and delegates to the report API.
+- Wired the report through `ModMenuOverlay` into `ModMenuView`. The Mods screen now displays each affected filename and its localized failure reason and explains that invalid files remain in Incoming for inspection/removal through Files.
+- Covered invalid archive reporting and preservation in the existing package-store regression test source. The test has not been run.
+- Fixed another silent path: if moving a duplicate archive into Imported fails, the failure is now included in the report instead of being discarded. Failure to prepare Imported and non-regular/symlink archive entries are also surfaced.
+- Source commits in this continuation: `baa48e778885daa189b0af5c24767dd5138e553f`, `fe1de21b2b222bd6e559239ee66caefc08e79c23`, `bf555e95297ebbd6775b111c7fbfb3dc206bb758`, `ad12c23233ce586b379b782494c8264bb37c7a01`, `c3732443e8d07ec5968191795a153a816ed4f956`, `241a98c1d6c0dd29e1a0c6901a439fba4f75c84b`, and `4978edff4ceaaa874e6ead93d2cf48a370d964af`; engineering-status documentation commit: `f7562e5bd04428ddea762f6740440a00d0f01440`.
+- No build, compiler check, test, CI workflow, IPA packaging/signing, installation, or device validation was performed. User's explicit no-build/no-test restriction remains in force.
+- Next audit: inspect interrupted Incoming import and archive move semantics, then review SwiftUI asynchronous scan/import/remove state races. Keep tests/build gated on explicit user authorization.
