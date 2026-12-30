@@ -213,3 +213,11 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Source review also confirmed the Store caller persists per-channel catalogue sequence only after checking the signed catalogue's channel, and returns the downloaded package to the existing package-inspection/consent flow. Store endpoint and pinned signing keys remain unconfigured in the current host IPA.
 - ABI review found Swift declarations and C header signatures consistent with Rust size_t/pointer-width usage for the current 64-bit iOS target. Event capability mask bit 4 is present in the C header from the earlier correction.
 - No tests, compilation, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation were run. The source-first build freeze remains active.
+
+
+### Community-store destination regression coverage (2026-12-30)
+
+- Refactored the safe destination check into an internal validation helper so it can be covered directly without running a network download.
+- Added source regression tests proving that an existing regular file is preserved, an existing directory and its contents are preserved, and a symbolic-link destination is rejected.
+- Engineering commits: `8c8a16578012b9e53267f5182690129da67ee9e3` (validation helper) and `6543e6773c39fd439deb2aee329d10e7c81b5f41` (tests).
+- Tests are committed but deliberately not executed due to the user's build/test/CI freeze.
