@@ -270,3 +270,12 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - The HUD callback is connected to the composition root but cannot receive live Minecraft data until an approved adapter is registered and activated. Coordinates/world/entity values and true render FPS therefore remain unavailable. Entity Culling remains a pure fail-open policy with no draw-call integration.
 - Full audit committed in engineering repo: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md`, commit `c2e28b435fd56bd5f4dc30703aa89e14b7c136a5`.
 - No build, test, CI, Cargo, XCFramework generation, IPA packaging/signing, install, or device validation was run; source-first freeze remains active.
+
+
+## HUD process-memory refresh follow-up
+
+- The HUD/F3 state now refreshes the host process physical footprint once per second independently of Minecraft game hooks. This means the measured process memory remains available even while the game adapter is correctly blocked/unavailable.
+- Game-derived values (player/world/entity and render-callback FPS) still require the verified adapter; the timer updates only the memory field and preserves every other telemetry field.
+- Added a UI-model regression test verifying that a memory-only update preserves game telemetry.
+- Engineering commits: `95c9222b84d599421ac4826b6c2c22448022edc2` (preserve HUD state while replacing memory), `2bb4e0b728dcc760518a90e50cb3995a7cf4a016` (one-second process memory refresh), `2e4cf5aba85815a1a39809a3306388b4fe9fc3c2` (state-preservation regression test).
+- Test remains unexecuted under the source-first build/test freeze.
