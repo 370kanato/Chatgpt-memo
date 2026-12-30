@@ -2118,3 +2118,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - UI/package/recovery source review covers detached I/O, security-scoped imports, serialized package transactions, update journals, startup recovery gating, stale permission-grant reconciliation and safe-mode recovery. Native selection persistence now detached too.
 - Noon plan as of 08:31 JST: 08:31–09:15 event/stop ordering; 09:15–10:00 fingerprint parity/tamper review; 10:00–10:40 XAL evidence/decision; 10:40–11:30 UI/package/recovery audit; 11:30–12:00 Phase 4 gate and memo closeout.
 - Noon forecast: source-audit/documentation closeout may be achievable; validated installable IPA is not responsible to promise because actual SideStore signed-binary comparison and XAL callback path are unavailable and the user freeze prohibits build/test/CI/package/sign/install/device validation. Phase 4 remains OPEN; Phase 5 frozen; no final IPA. All new tests unexecuted.
+
+
+## 2026-12-31 08:34 JST — stopAll concurrency test coverage
+- Added unexecuted stopAll/start regression test: a blocked in-flight guest export must finish, old native handle must be destroyed, and only then may a new MOD session start. Commit 0b8f5288c7138e2d3f2a4f86e1f55e2e010281e3.
+- Corrected the existing replacement-start test so its fake bridge blocks the intended invoke after initial session startup, not an optional on_start export. Commit f14b6fc576469a59efe878711ed226b2556f4029.
+- No tests/builds run. This adds source coverage only; Phase 4 remains OPEN and Phase 5 frozen.
