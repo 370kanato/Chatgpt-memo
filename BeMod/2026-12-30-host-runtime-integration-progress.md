@@ -237,3 +237,6 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Changed activation-store synchronization to a process-wide lock shared by all instances. Added a concurrent regression test that creates separate store instances and verifies all 24 independent enablement writes remain persisted; test helper uses a synchronized error collector.
 - Engineering commits: `91b16df13d85d78085684967a1dc1d839a8be403` (process-wide lock), `191d6cbe5602289d6269eeb8d2a9655152f217d0` (concurrency test), and `d2c5cf65e24a719c9d8c08d969cd6cbadcd3d1ff` (test concurrency-safe error collector).
 - The regression test is committed but not run. No build, compilation, tests, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed.
+
+
+- Follow-up source review corrected the new concurrent activation regression test's Swift string interpolation (the earlier source text had escaped the interpolation literally). Correction commit: `0e713de4b96dad7a1c827deef8ce216bda793b61`. Test remains unexecuted under the build/test freeze.
