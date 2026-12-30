@@ -2240,3 +2240,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 08:54 JST — menu recovery status freshness
 - Menu now samples package-recovery readiness after async catalog preparation completes, avoiding stale recovery warnings. Commit 281870d9604088552b0f01b3af3a049050481e8b. Source-only, untested.
+
+
+## 2026-12-31 08:56 JST — XAL callback path nuance and report tool
+- Refined XAL coexistence analysis: ordinary app-level custom URL routing is ambiguous with duplicate schemes, but Apple guarantees ASWebAuthenticationSession delivers callback only to the initiating session even when multiple apps register the scheme. Therefore exact Xal.framework callback path is decisive; do not assume collision or safety.
+- Added read-only Tools/ipa_xal_callback_report.py plus tests to scan minecraftpe/Xal.framework for ASWebAuthenticationSession, WebKit, URL callback and XAL strings, and list dylib dependencies. Commits 505fc80c8bf6e0580adda07b00842503c82d865a and 7719e86c1cb774df7d25d68e551f1b0047f39f64.
+- User can run: python3 Tools/ipa_xal_callback_report.py "Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa". Static strings are triage only, not proof. No IPA modifications.
