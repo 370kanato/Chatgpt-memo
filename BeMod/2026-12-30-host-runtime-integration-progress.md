@@ -258,3 +258,15 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Added `installedPackagesWithoutIncomingImport()` as the canonical non-importing package snapshot for transaction-locked callers.
 - Engineering commits: `a12eeda7f021dc3c4ac72dd19586539eb48e76ba` (store snapshot API), `7231530b7b5acee817d8e266daa0e89a44a30168` (startup import ordering), `0e44b805ae3761dcff1db03c52b0a29d4bd23918` (atomic coordinator snapshot), and `567f82086ac31105cef0cfa7a2aaf9887e574683` (runtime coordinator integration).
 - Source review only. No tests, compilation, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was run.
+
+
+## Parallel runtime/game integration pass (2026-12-30)
+
+- Added real host-process physical-footprint telemetry using Darwin `TASK_VM_INFO.phys_footprint`; the bounded game snapshot and HUD/F3 model now carry this measured value. It is explicitly the host process footprint, not a fabricated per-MOD allocation. An injectable provider and JSON serialization assertion were added for regression coverage.
+- Engineering commits: `ad952a393bde043aab01f7771a22d65b8b7f41ef`, `e546a4dae85e3f0d901a7ba51a38ed24aa8a5afe`, `0248c29cab6997a6cb651f348b1e5dd552776944`, `94dde9825807ee0870bd195a09e3abfcdc66b0ae`, `6ac18df36d595f599a6eb24613426f54d069f1c4`.
+- Static Cargo review: Wasmi 2.0.6 exists; documented normal dependencies and feature flags are consistent with the committed manifest/lock seed. This is not a Cargo lock verification; no Cargo command was run.
+- XCFramework remains absent. SwiftPM conditionally links it when generated, but the current Bootstrap Xcode project is a C framework target and does not itself include the Swift package or XCFramework. Host packaging/link integration remains a source-side audit item.
+- Reconfirmed from the exact-build evidence ledger that the main-thread queue is not proven to be the game-thread scheduler, `drawFrame` is not a safe hook on current evidence, and no concrete 1.26.71.01 Tick/Render adapter is registered. The default verifier denies adapters. Do not invent offsets or bypass this gate.
+- The HUD callback is connected to the composition root but cannot receive live Minecraft data until an approved adapter is registered and activated. Coordinates/world/entity values and true render FPS therefore remain unavailable. Entity Culling remains a pure fail-open policy with no draw-call integration.
+- Full audit committed in engineering repo: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md`, commit `c2e28b435fd56bd5f4dc30703aa89e14b7c136a5`.
+- No build, test, CI, Cargo, XCFramework generation, IPA packaging/signing, install, or device validation was run; source-first freeze remains active.
