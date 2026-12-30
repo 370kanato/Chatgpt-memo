@@ -1453,3 +1453,11 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Engineering decision: keep all game-hook activation fail-closed. Do not use IPA fingerprint, linked framework names, Objective-C section presence, or keyword matches as authorization to call or hook game internals.
 - Next source/evidence-only investigation: inspect bounded Objective-C class/protocol/selector metadata and relevant string cross-references, and assess official Minecraft/Bedrock integration surfaces where available. Continue without building/testing the BeMod app or packaging/signing/installing an IPA while blockers remain.
 - This inspection validates the a-Shell evidence report only; it is not a BeMod app build or device validation.
+
+
+## 2026-12-30 — Objective-C metadata inspection added to IPA tool
+
+- Updated `Tools/inspect_minecraft_ipa.py` on `feature/bemod-settings-files-optimization-20261229` with bounded extraction of NUL-terminated strings from `__objc_classname`, `__objc_methname`, and `__objc_methtype` sections. The JSON now includes `mach_o.objc_metadata` entries with section name, string count, and extracted strings.
+- Extraction validates section file bounds, caps each section at 20,000 strings, and caps individual string length at 512 bytes. The small section is copied to `bytes` before using `.find`, because the parser receives a memoryview for the arm64 slice.
+- Source commits: `ddd04a4a46d65fe863a6b6c95e6d094ef747f946` (initial metadata extraction), `fbb93764e47497afad30f86198474750eac32eba` (memoryview compatibility correction). Latest script blob: `a7d83981dc65b7a82f4ecf24dd9ea1778dc1154d`.
+- This is source-only and has not yet been run on the user's IPA. It does not resolve pointer-based Objective-C class/protocol metadata, class-to-method references, or prove callable gameplay APIs. Next: user runs the revised read-only inspector and shares compact `objc_metadata` summaries for classification. No BeMod app build/test/CI or IPA packaging/signing/install was performed.
