@@ -194,3 +194,12 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Confirmed the signed in-app MOD Store UI is present, but a live catalogue still requires the host IPA to embed a valid HTTPS catalogue endpoint and pinned Ed25519 public key(s). Until configured, the GitHub `.bemod` download + Files import route remains the available distribution path.
 - Confirmed no concrete exact-build Minecraft adapter is registered. Therefore Tick/Render hooks, player/world/entity reads, live HUD telemetry, and render-call Entity Culling remain blocked on verified 1.26.71.01 binary evidence and a safe hook/lifetime/thread contract; no guessed offsets or hooks were added.
 - No compile, test, CI, Cargo build, XCFramework build, IPA package/sign, installation, or device validation was run.
+
+## Follow-up: package disable persistence correction (2026-12-30)
+
+- Re-read the current engineering branch at `b4cdaef05d88b9316c213b7f7097799496b850e4` and inspected the package activation callback in `Sources/BedrockModMenu/ModMenuOverlay.swift`.
+- Confirmed a concrete state bug: when a package was active in the runtime, disabling it called `runtimeComposition.stop(modID:)` but skipped `packageActivationStore.setEnabled(false, ...)`. The current process could stop the MOD while durable desired state remained enabled, causing it to be eligible for startup again.
+- Corrected the order: persist the requested enabled/disabled state first, then stop the active runtime when disabling. This preserves the user's durable intent even if runtime shutdown reports an error.
+- Engineering commit: `5e6b5dcff4fcf85c6705c2dabafa1e5cd3bc5f0d`.
+- This is source-only review and correction. No build, compile, test, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed, in accordance with the user's build freeze.
+- No additional user upload is required for this correction. Continue reviewing the remaining import, consent, community-store, and ABI paths from GitHub. Request only a specific small analysis artifact later if a source decision truly depends on evidence that is not present in GitHub.
