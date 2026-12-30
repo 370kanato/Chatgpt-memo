@@ -1733,3 +1733,11 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - Commits: composition `f1d1023`; packager `4a0ac56`; workflow `2fcbcf0`; Python tests `3bd3dd7`; Swift test `2e90210`; roadmap `e70e6384eb5e06d5cc225bc410be794fffa8b8fb`; audit `20b81d3ebb94ac4e8d48b836e30ba6f058bf2018`.
 - Pipeline distinction: `build-hello-mod.yml` emits framework ZIPs/packaging inputs; `one-shot-ipa-validation.yml` emits a diagnostic-only IPA; `tools/prepare_minecraft_ipa_dual.py` creates the separate unsigned Minecraft IPA from the user's clean IPA. Do not represent the workflow diagnostic artifact as the final Minecraft IPA.
 - Tests were authored but not run. No build, test, CI, Cargo, XCFramework, IPA packaging/signing/install, or device validation was performed. The freeze remains in force.
+
+
+## Focused IPA analysis tooling (2026-12-30)
+- To improve speed and avoid huge pasted output after Manus credits expired, added `Tools/find_macho_import_callers.py`: resolves imported `_pthread_create` through Mach-O symbol stub/indirect-symbol tables, finds direct BL callsites, emits containing function windows, and conservatively traces x2 (third argument/start routine candidate).
+- Added `--only-pthread-create` mode to `Tools/run_ipa_one_shot_report.py`, refreshing only the two needed dependencies and emitting compact README + JSON + ZIP. Full inventory mode is unchanged.
+- a-Shell instructions: `docs/ONE_SHOT_IPA_ANALYSIS.md`; pinned runner commit `4c2ef569b7259c745384bf1e82fd609662628b31`; pinned helper source commit `0e42f66ce1df53f9b58560e2f282cfcf61a4cc2b`.
+- Static code review only; analyzer and tests were not executed due to the explicit freeze. It finds direct BL-to-stub callers only and does not establish runtime thread or hook safety.
+- Audit/roadmap docs updated in commits `9a8d96f86dda25a989e8ac9302bb9feb2979f0e3` and `40f754fb7bfe6fa510a54a2f71321eda150f3e4f`.
