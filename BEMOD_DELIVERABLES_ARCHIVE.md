@@ -1,0 +1,52 @@
+# BeMod deliverables archive
+
+This repository is the durable archive and hand-off point for BeMod work. Do not rely on chat attachments, temporary download links, or conversational context as the only copy of a deliverable.
+
+## Archive rules (effective 2026-12-30)
+
+1. **Every assistant-created project file is archived.** Source code, scripts, configuration, build recipes, SDK templates, sample mods, documentation, analysis reports, and generated text artifacts must be committed to GitHub.
+2. **Source of truth for implementation files:** `370kanato/Bedrock-iOS-ModLauncher`, on the active engineering branch. The complete files live there; this memo repository records their paths, purpose, commit, and status. Do not duplicate large source trees here unless a standalone snapshot is specifically useful.
+3. **Source of truth for project records and analysis:** this repository. Keep dated session notes and link them from this index or the project memory.
+4. **Binary deliverables** (IPA, XCFramework, archives, large analysis bundles) must not be represented as archived merely because a link was shown in chat. Preserve them as GitHub Release assets or another durable GitHub-hosted artifact, with filename, size, SHA-256, source commit, and build/validation status recorded. Never upload a binary that has not actually been produced or verified.
+5. **No silent omissions:** if an artifact cannot be recovered from the current repository/session, list it under "Recovery required" with the exact known filename and reason. Do not invent a replacement or claim it is archived.
+6. **Before handing a file to the user:** commit the file or release asset first, verify the GitHub URL, then provide the link. Include the commit SHA and whether it is source-only, unbuilt, built, or device-validated.
+7. Keep the user's build freeze in force: no build, compile, test, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation until source-side blockers are resolved and source checks are complete.
+
+## Archived project records
+
+The following records are already present in this repository:
+
+- `BEMOD_PROJECT_MEMORY.md` — consolidated project memory.
+- `BeMod/2026-12-30-host-runtime-integration-progress.md` — host/runtime integration status and known blockers.
+- `BeMod/2026-12-30-repository-source-audit.md` — source audit.
+- `BeMod/2026-12-30-integration-work-checkpoint.md` and `BeMod/2026-12-30-runtime-integration-checkpoint.md` — integration checkpoints.
+- `BeMod/2026-12-30-deep-analysis-*.md` — IPA analysis findings, dependency pin corrections, and queue findings.
+- `SESSION_2026-12-29_*.md`, `SESSION_2026-12-30_*.md` — session decisions, requirements, and investigation notes.
+
+## Engineering deliverables (canonical files)
+
+Repository: [370kanato/Bedrock-iOS-ModLauncher](https://github.com/370kanato/Bedrock-iOS-ModLauncher)
+
+Active branch: `feature/bemod-foundation-integration-20261230`
+
+Known source deliverables already committed there include:
+
+- WASM runtime Rust crate and C ABI: `Runtime/BeModWasmRuntime/` (including `Cargo.lock`, `src/lib.rs`, public header, and `build-xcframework.sh`).
+- Dispatch-only runtime workflow: `.github/workflows/build-wasm-runtime.yml`.
+- Swift runtime coordinator and host API registry/bridge: `Sources/BedrockModCore/`.
+- Built-in HUD and Mod Menu integration: `Sources/BedrockModMenu/`.
+- Entity-culling policy: `Sources/BedrockModCore/BeModEntityCullingPolicy.swift`.
+- SDK templates, CLI resources, sample mods, and architecture/update/ecosystem documentation: `SDK/`, `Sources/BeModPackageCLI/`, `docs/`.
+- IPA preparation tooling: `tools/prepare_minecraft_ipa_dual.py`.
+
+The current branch's exact HEAD and per-file commit history must be refreshed from GitHub before relying on this list as a current inventory. The latest known engineering commit at the time this archive rule was added is recorded in the dated project memo, not assumed to remain HEAD.
+
+## Binary / attachment recovery required
+
+- No claim is made here that a final IPA or XCFramework has been produced. The build freeze explicitly prevents those operations until the source gate is cleared.
+- Previously shared/generated binary or large analysis attachments are only considered archived if their exact bytes exist in a verified GitHub Release asset or repository object. A filename or old chat link alone is not proof.
+- If an earlier assistant-provided file is absent from both repositories and cannot be retrieved from the current session, record its exact filename and ask for only that specific file when recovery becomes necessary. Do not ask the user to re-upload everything.
+
+## Update log
+
+- 2026-12-30 — Established this archive policy and initial inventory. Existing source files remain in the engineering repository; this memo repository is the durable index and record.
