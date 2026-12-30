@@ -1440,3 +1440,16 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - User fetched the updated `Tools/inspect_minecraft_ipa.py` and successfully ran it against `Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa` in a-Shell.
 - Output `minecraft-evidence-expanded.json` was created at 605 KB (reported by `ls -lh`). This confirms the expanded inspector completed sufficiently to produce a non-empty output file; JSON parsing and metadata contents have not yet been shown, so do not claim validation of its contents.
 - Next required evidence: validate JSON and extract compact summaries of `dylib_dependencies`, `rpaths`, `build_version`, and segment/section names/sizes. Continue source-only; no BeMod build/test/package/sign/install/device validation.
+
+
+## 2026-12-30 — Expanded Minecraft IPA evidence validated
+
+- User parsed `minecraft-evidence-expanded.json` successfully (`JSON OK`) after running the expanded read-only inspector against the same local 1.26.71 IPA.
+- Confirmed identity: bundle `com.mojang.minecraftpe`, version/build `1.26.71` / `1.26.71.01`, UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`.
+- Dylib dependency inventory includes bundled `@rpath` frameworks `PlayFabMultiplayerFramework_iOS`, `HttpClient`, `xsapi-c`, `Xal`, and `MinecraftSwift`; system dependencies include AudioToolbox, AVFoundation, CoreFoundation, CoreServices, OpenGLES, Photos, Security, StoreKit, GameController, UserNotifications, CoreHaptics, Metal, Foundation, MetalKit, WebKit, CoreGraphics, CoreTelephony, SystemConfiguration, QuartzCore, UIKit, CoreText, ImageIO, AppTrackingTransparency, and system libraries. `LC_RPATH` is `@executable_path/Frameworks`.
+- `LC_BUILD_VERSION` reports platform value 2, minimum OS raw value 917504 (iOS 14.0 encoding), SDK raw value 1704192, and one build tool record. Keep raw values in evidence; do not infer more than the fields establish.
+- Segment/section inventory confirms a large `__TEXT,__text` section (263,917,648 bytes), Objective-C metadata sections (`__objc_classlist`, `__objc_methlist`, `__objc_methname`, `__objc_classname`, `__objc_ivar`, etc.), and data/const/linkedit segments. This supports a next read-only investigation of Objective-C metadata and strings/references, but does not itself reveal a supported game API.
+- The earlier exported-name keyword scan remains inconclusive for gameplay: matches were largely PlayerMessaging, V8, Renoir/Cohtml, WebRTC, WebM, and FMOD symbols; no clear LocalPlayer/World/Dimension/GameMode/ClientInstance/Camera/Mob/Inventory exports. No callable gameplay API, signature, layout, thread affinity, object lifetime, or rollback-safe hook has been proven.
+- Engineering decision: keep all game-hook activation fail-closed. Do not use IPA fingerprint, linked framework names, Objective-C section presence, or keyword matches as authorization to call or hook game internals.
+- Next source/evidence-only investigation: inspect bounded Objective-C class/protocol/selector metadata and relevant string cross-references, and assess official Minecraft/Bedrock integration surfaces where available. Continue without building/testing the BeMod app or packaging/signing/installing an IPA while blockers remain.
+- This inspection validates the a-Shell evidence report only; it is not a BeMod app build or device validation.
