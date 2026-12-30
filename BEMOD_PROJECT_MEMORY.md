@@ -1826,3 +1826,42 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - Next: continue release-engineering dependency/load-graph/signing audit; complete lifecycle/dispatcher/bootstrap callback-quiescence review; trace all Mods/Settings callbacks; continue bounded exact-binary pthread/Tick/Render/pointer evidence; then reconcile Phase 4 before any build/test.
 
 - Roadmap consistency fix on 2026-12-31: corrected the hard-stop text so the no-build/no-test freeze ends only at the **Phase 4 static-audit exit**, after which Phase 5 validation/build is authorized; Phase 6 is the subsequent device-release gate. Also changed the roadmap's current next-action order to C (release engineering), B (lifecycle), D (product surface), then A (bounded binary evidence). Roadmap commit: `c4f6e91c2a4d96e5b771a5ee5e483bea62bab6fd`.
+
+
+## 2026-12-30/31 parallel work update — package lifecycle, release safety, versioning, voice bridge
+
+### Package/runtime lifecycle race found and corrected in source
+- Found a real race: `startEnabledPackages()` reconciled the enabled-package snapshot under the package transaction lock but released the lock before creating WASM sessions. A concurrent disable/revoke/remove could therefore race a stale startup snapshot.
+- Added shared `InstallableModPackageUpdateCoordinator.withActivationTransaction`; WASM startup now holds the same recursive transaction lock from activation reconciliation through session creation. Direct package start and stop use the same boundary. Incoming archive import is deliberately completed before entering the transaction to preserve lock order.
+- Added a deterministic semaphore-based test that asserts a concurrent disable waits for the startup activation transaction. Test was authored but not run.
+- Fixed a second UI race: ModMenu actions previously captured `runtimeComposition` when the menu opened. If it was still nil while executable fingerprinting was in progress, a later disable/revoke/remove action could retain nil and fail to stop a runtime that had since started. Added a lock-protected Sendable composition reference, published before session startup; actions resolve the current composition at execution time. Revoke and removal now serialize runtime stop + durable revoke/removal in one activation transaction.
+- Source commits: shared transaction boundary `3a1c42dbb9c43aeb6feeccb477b45b7dea5b4ac8`; coordinator serialization `4c1250746bde4453b786d0676272f1bf4b817ad7`; dynamic runtime reference `ae9c8fe48fb1746b339ef0f62ddcd2608686b759`; removal/revoke atomicity `5f6b3c563bbd355b149d547264789fc68b9cc571`; public transaction API `bd93aaa18e123ffcecf2c014ddd0fbc569d3de9f`; concurrency test `9f7c56e2f57f3766833efd2d5605e672f5b2441a`, Dispatch import `1ccfd503e8a40631f10a982ab859000302a9c14d`.
+- All changes remain source-only; no test or build was run.
+
+### Minecraft package version mismatch found and corrected
+- Packaging-input README used `--minecraft-version 1.26.71.01`, while MOD manifest templates and sample compatibility values are intended to use the Minecraft short version (for this target, `1.26.71`). Passing the build number through to the package coordinator could reject otherwise compatible packages.
+- `BeModHostRuntimeComposition` still validates the supplied version against the exact running fingerprint, but now canonicalizes the MOD compatibility version to `CFBundleShortVersionString`. Exact build identity remains pinned by both bundle version, arm64 UUID, and executable SHA-256.
+- Updated the packaging example, packager CLI help, architecture docs, SDK template READMEs, and F3 sample docs. Added a Swift composition test for build-version input normalization.
+- Commits: composition `1ab36c6e17d9bc87783d0c8fa26ede452dd49345`; test `ce53532c2311cfbecf7a1bfd908710122b3b2c09`; workflow example `553b7a3d22725fd5a12370c4e610ab47ee37462e`; packager help `9bd3e7f7324d2d661fdd41199a39c35b771a2161`; architecture docs `7fd116630ab5237de55e50d917494d11e6151266`; SDK/docs commits `88c42fef9840a6a571c072ca2136a988310945dd`, `f53d5270feaf47979fe50ff9a87b3a4867bc9382`, `2e3caa391cda53fc18750dbe749e0c3024963402`.
+
+### IPA output publication hardening
+- The packager previously wrote directly to the final output path and only then validated the resulting ZIP. A failed validation could leave a partial file with the final IPA name.
+- It now writes and validates a temporary IPA in the destination filesystem, then atomically publishes it using a no-overwrite hard link. Existing output files are preserved; a failed pre-publication step leaves no final output file.
+- Added tests for successful publication and refusal to overwrite an existing destination. Tests were authored but not run.
+- Commits: packager `fa9c43e1611b69da1abe4339d754c23c3e668690`, hard-link atomic publication `0c46a2a2a573cb3dd5576f6936129b5d1e4f1064`; tests `5d83ce6dc266c5be1f902809d29de42f696fc61a`.
+
+### Artifact provenance hardening
+- Added the exact IPA packager script to `SHA256SUMS.txt` and the generated `BUILD-PROVENANCE.json` artifact list, and made the packaging-input bundle use that same hashed copy.
+- Workflow source commit: `1d3c1088dcb04ee0dd56f26b45381be8975a5894`. Not executed.
+
+### Voice chat architecture correction (research only)
+- Official Simple Voice Chat FAQ says its stock product does not support Bedrock Edition and the server is not a standalone relay. Do not claim direct native BeMod compatibility with the stock SVC UDP protocol.
+- Official public SVC API exposes `VoicechatServerApi.createAudioSender(VoicechatConnection)`, `AudioSender.send(byte[] opus)` for players without the client mod, and `PlayerAudioListener` for receiving a player's incoming sound packets. `SoundPacket` exposes Opus bytes, sender, sequence, channel and category. `VoicechatConnection` exposes connected/disabled/group state for no-mod clients.
+- Geyser/Floodgate public APIs can identify online Bedrock players by UUID. A companion BeMod server plugin using SVC's public API plus a separate authenticated BeMod transport is now the preferred feasibility candidate. It is not yet validated; the server must install/configure the companion plugin and expose a separate endpoint. Do not copy/decompile the ARR SVC implementation.
+- Public references: https://dev.modrepo.de/minecraft/voicechat/faq ; https://voicechat.modrepo.de/de/maxhenkel/voicechat/api/VoicechatServerApi.html ; https://voicechat.modrepo.de/de/maxhenkel/voicechat/api/audiosender/AudioSender.html ; https://voicechat.modrepo.de/de/maxhenkel/voicechat/api/audiolistener/PlayerAudioListener.Builder.html ; https://voicechat.modrepo.de/de/maxhenkel/voicechat/api/packets/SoundPacket.html ; https://geysermc.org/wiki/floodgate/api/ ; https://geysermc.org/wiki/geyser/api/
+- This replaces the earlier assumption that BeMod must implement the stock SVC UDP protocol directly. The voice feature remains separate from first-IPA delivery and under the global build/test freeze.
+
+### Current branch and validation state
+- Latest source branch tip before roadmap/memo updates: `0c46a2a2a573cb3dd5576f6936129b5d1e4f1064`.
+- No Swift/Python tests, builds, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation was run during this parallel source-only work.
+- Next: continue release dependency/load graph and lifecycle callback-quiescence audit; verify the new activation lock order; continue bounded binary evidence; separately design the Paper/Floodgate SVC bridge feasibility spike for after the freeze.
