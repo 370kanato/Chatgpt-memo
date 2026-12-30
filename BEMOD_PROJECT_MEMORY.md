@@ -2178,3 +2178,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - The test starts a WASM session with game-snapshot permission, blocks an in-flight guest event, requests coordinator-level permission revocation, asserts revocation cannot report completion before the event exits, then checks session destruction, durable permission denial, and disabled activation.
 - Commit: 0ca7f2b9f727a600c980b2fe45d3b31ce9b7123c.
 - Source-only; test/build not run. It supplements existing stop, stopAll/start, replacement-start, and permission-store-write-failure coverage. Phase 4 remains open and Phase 5 build/test/IPA freeze remains unchanged.
+
+
+## 2026-12-31 08:45 JST — selection recovery hardening
+- setEnabled/replaceSelection now reconcile any pending selection marker before new edits. Marker parent must be private (no group/other permissions), matching Bootstrap C check. Failed two-file transaction always retains marker; next launch remains safe and reconstructs order from whatever activation.json state survived. Successful commit test asserts marker cleared. Commits 5f426b893cd8088cb083e9eb196ac00452098979, 8ca9c7909e6f3a223926d712b7b63a76e7b2e30a, f1d7f0f13c7e110f92d7a2fa57266d996121a393, 26949744459947c1d294f2955d3223bb63df70e4, 0a742554967c1ec2c49457ed9cec766077d03bfa, aae68f3cbcd7628cddef21af036b6866cbf746b0.
+- No tests/builds/device validation run; marker recovery remains source-only until freeze lifts.
