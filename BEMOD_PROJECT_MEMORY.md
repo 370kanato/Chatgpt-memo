@@ -1386,3 +1386,19 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - The visible excerpt does not include the report's leading metadata (IPA SHA-256, bundle identifier/version, executable and arm64-slice hashes, UUID, or __TEXT hash). Do not treat any values from the older feasibility PDF as verified for this current IPA. Request/extract the compact metadata section from the generated JSON before comparing target binaries.
 - The export list is evidence of exported symbol names only. It does not establish private function semantics, signatures, object layouts, safe hook points, or a usable game API. Continue fail-closed: no game hooks or adapter activation from symbol-name matches alone.
 - Inspector source fix is commit `56de359db7c11b38e0b633fa30dbd50f22fe03e4`; user has now demonstrated successful execution on the IPA. This is validation of the read-only inspection script only, not a BeMod app build or device validation.
+
+
+## 2026-12-30 exact target IPA fingerprint confirmed
+
+- User reran the read-only a-Shell inspector successfully. The previous empty JSON was caused by the earlier failed run leaving a zero-byte output file; the successful rerun produced a valid ~590 KiB JSON report. json.load succeeded.
+- Verified report metadata:
+  - IPA SHA-256: 9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654
+  - IPA member: Payload/minecraftpe.app/minecraftpe
+  - Bundle ID: com.mojang.minecraftpe
+  - Bundle version/build: 1.26.71 / 1.26.71.01
+  - Main executable size: 312,005,344 bytes; executable SHA-256: a3fd046fb9eceec2efe52414d66eba75e6692304bcae0baf2ed1fcfbd0acd1f2
+  - arm64 slice size/hash equal the executable size/hash above.
+- The IPA archive SHA-256 exactly matches the prior feasibility report's target archive hash. This confirms the inspected IPA is the same archive identified by that report; the extracted executable hash is now independently measured from the user's local IPA.
+- Inspector limitations remain explicit: exported names do not prove semantics or callable signatures; no private-symbol recovery, object layout, thread/lifetime, or rollback-safety proof; fingerprint match alone must never enable hooks.
+- Next evidence step: inspect the compact mach_o metadata (UUID, __TEXT hash, load-command summary, exported symbol count) and compare it to the prior report. Avoid printing the full ~590 KiB symbol list. Then classify exports and investigate only candidate API surfaces with evidence; do not infer callable APIs from names alone.
+- This was read-only binary inspection, not a BeMod build, test, CI run, package/sign/install, or device validation. Conditional build authorization remains inactive while engineering blockers remain.
