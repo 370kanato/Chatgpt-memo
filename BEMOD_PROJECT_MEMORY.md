@@ -2145,3 +2145,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 08:50 JST — stopAll lock probe
 - Strengthened stopAll/in-flight-export/new-start regression with an activeMODIDs probe that must block on the manager lifecycle lock while stopAll waits for the guest call. Commit 69d8d9779b25a1a165a2f6dfe34ec6f1811a64d1. Unexecuted.
+
+
+## 2026-12-31 09:00 JST — signed update UI I/O
+- Moved installed-package scans in signed release check/update actions to utility detached tasks and live WASM session stop/guest teardown to a user-initiated detached task before update install. Commits 44e0201472a8f6cd04c3e7355f3cd81918f9b6a7 and ffcd5adbd4cec2563b3ba0eae211716a3eeec227.
+- No compiler/tests run. Swift actor/Sendable validation remains required after Phase 4 exit.
