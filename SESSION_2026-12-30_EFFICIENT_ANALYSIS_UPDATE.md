@@ -18,3 +18,32 @@ Lifecycle functions are now exactly aligned with `LC_FUNCTION_STARTS`:
 Implications: do not pass the raw game pointer into WASM, persist it across frames without a proven lifetime model, or keep it across shutdown/restart. Any internal native access must be gated and invalidated when shutdown clears the unique_ptr. Do not hook the startApp indirect call until its exact target and ABI are resolved. Static output does not establish thread affinity, runtime ordering, or safe gameplay APIs.
 
 The report's four analyzer statuses are `ok`, but that means bounded static analysis completed—not that a hook or API is validated. No build, compile, tests, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed. Build/test freeze remains active.
+
+
+## Second-pass lifecycle map: all relevant ivar globals resolved
+
+Cross-referenced all ivar-offset globals used in the lifecycle functions against the decoded `minecraftpeViewControllerBase` ivar list. Exact matches (global displacement -> ivar -> object offset):
+- 2720 -> `suspended` -> 820
+- 2760 -> `mPickingCallback` -> 800
+- 2764 -> `mMainQueue` -> 184
+- 2780 -> `_platform` -> 24
+- 2792 -> `_touchMap` -> 96
+- 2796 -> `_minecraftGame` -> 16
+- 2804 -> `_pointerView` -> 176
+- 2808 -> `_keyboardView` -> 168
+- 2812 -> `viewScale` -> 816
+- 2816 -> `_dialogResultStatus` -> 128
+- 2820 -> `_dialogResultStrings` -> 136
+- 2824 -> `mCreateGame` -> 32
+- 2828 -> `context` -> 8
+- 2832 -> `displayLink` -> 120
+- 2836 -> `_gameControllerHandler` -> 824
+- 2840 -> `_keyboardAndMouseHandler` -> 832
+
+Additional evidence:
+- `startApp` writes `viewScale` and sets `suspended=1`, then accesses `_platform` and makes the unresolved indirect call at `0x10001e3fc`.
+- `shutdownApp` extracts and clears `_platform` and `_minecraftGame` before passing them to helper `0x103465c28` and calling indirect cleanup entries. This is consistent with ownership transfer into a temporary cleanup pair; exact helper semantics still need resolution.
+- `.cxx_construct` zeroes `_minecraftGame`, `_platform`, and `mCreateGame`, and calls `0x10002082c` with 1024 for the `mMainQueue` subobject. Do not infer the helper's full contract from the size argument alone.
+- `.cxx_destruct` shows atomic reference-count handling for `mPickingCallback`, helper cleanup of `mMainQueue` and `_dialogResultStrings`, and destruction of `_platform` / `_minecraftGame`. Several vector-cleanup instructions are still undecoded.
+
+This maps more of the native lifecycle and highlights candidate systems (factory, main queue, input handlers, display link), but none is yet a safe public MOD API. Thread affinity, exact callback contracts, and runtime ordering remain unproven. No build/test/CI/compile/sign/package/install/device validation was performed.
