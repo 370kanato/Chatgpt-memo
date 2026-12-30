@@ -1749,3 +1749,35 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - Added `--summary-only` to `Tools/find_macho_import_callers.py` on the active branch. Commit: `71f0db2fe236cbae1572cf474b1980e1320979e4`. This emits compact callsite/caller ranges and conservative x2 provenance without instruction windows.
 - Next action: run only this focused helper directly against the IPA (12 callsite cap), not the full one-shot report or large JSON post-processing.
 - No build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation was performed; explicit freeze remains in force.
+
+
+## Daily close report — 2026-12-30 (user stopped work for the day)
+### User/device outcome
+- No IPA deliverable was produced today. Do not describe diagnostic ZIPs, workflow artifacts, or source commits as an IPA deliverable.
+- The user reported a-Shell crashing after executing the same large one-line Python extraction over BeMod_IPA_OneShot_Report/callers_23a7c_deep.json.
+- The pasted output shows nine BLR contexts across three functions:
+  - 0x1052b5974: 0x1052b59f4, 0x1052b5a74, 0x1052b5b1c.
+  - 0x1052b8c20: 0x1052b8d00, 0x1052b8d30, 0x1052b8db8.
+  - 0x1052defa4: 0x1052df000, 0x1052df064, 0x1052df0b0.
+- These are indirect/vtable dispatch observations only. They do not establish pthread start routines, Tick, Render, thread identity, or hook safety.
+- Exact crash cause is unconfirmed. Full-file json.load plus constructing/printing an additional object is a plausible memory/output risk, not a proven diagnosis.
+- The compact helper command previously supplied was not what the user ran; they pasted the old large-JSON command again. Do not assume compact helper was executed or crashed.
+
+### Work actually completed
+- Added --summary-only to Tools/find_macho_import_callers.py to omit per-callsite instruction windows. Commit 71f0db2fe236cbae1572cf474b1980e1320979e4.
+- Updated roadmap and project memo with the low-memory analysis approach.
+- Preserved the nine BLR observations above; no need to ask user to regenerate them.
+- No IPA was created. No build, test, CI, Cargo, XCFramework, packaging, signing, installation, or device validation was run.
+
+### Next session — execution order
+1. Start from repository/source work, not by asking the user to repeat the failed command. Confirm branch/latest commit; statically inspect compact helper and dependency compatibility.
+2. Fix analysis workflow so user receives one unambiguous short command, with no full JSON post-processing and no huge terminal output. Prefer bounded JSON file plus tiny summary.
+3. Continue independent static audits in parallel: adapter lifecycle/reentrancy and callback-quiescence contract; packaging script/workflow distinction; built-in Mod Menu/Settings and package-management gaps.
+4. Continue binary analysis narrowly: pthread_create direct import callers and x2 provenance, then only candidate start-routine function windows/callers. Do not infer semantics from vtable offsets or BLR sites alone.
+5. Maintain explicit freeze: no tests/build/CI/Cargo/XCFramework/IPA package/sign/install/device validation until all known blockers are resolved and source audit exit criteria are met. Do not promise overnight tests or claim tests ran.
+6. Once freeze exit criteria are genuinely met, report resolved blockers and remaining validation; then authorized validation/build sequence may begin.
+7. Final release must be a separate IPA; preserve original IPA/worlds and prove backup/restore before destructive replacement.
+
+### Accountability / communication
+- Prior guidance failed to prevent repetition of the large-JSON command and was not sufficiently explicit. Do not blame the user.
+- Be concise and precise; do not claim the crash was definitely memory exhaustion.
