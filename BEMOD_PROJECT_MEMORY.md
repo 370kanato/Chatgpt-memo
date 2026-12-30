@@ -2003,3 +2003,10 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Phase 4 remains OPEN; Phase 5 remains frozen; no final IPA exists.
 
 - Follow-up roadmap ledger commit: `9a534b2a012624f19266c6f29a9fea60be6ca459`. Phase 2/3 remain in progress; Phase 4 is explicitly marked IN PROGRESS / OPEN, not exited.
+
+
+## 2026-12-31 Files picker security-scope fix
+- While auditing every Mods import path, found that archive URLs returned by SwiftUI `fileImporter` were passed to detached inspection/import tasks without explicitly acquiring security-scoped access.
+- Added `withSecurityScopedAccess(to:operation:)` in `Sources/BedrockModMenu/ModMenuView.swift`; it wraps community download inspection, Files-picker MOD inspection, data-package import, and permission-approved MOD import. Scope is acquired on the worker doing file I/O and released with `defer`. App-sandbox-owned download URLs remain valid when `startAccessingSecurityScopedResource()` returns false.
+- Commit: `3f0d4e339ec718483a832fea586d336f5cb8b519`. Static source edit only; no test, build, CI, signing, packaging, install, or device validation. Add coverage/manual picker verification after Phase 4 exit.
+- Phase 4 remains OPEN and Phase 5 remains frozen. Preserve original Minecraft app/worlds; no final IPA exists.
