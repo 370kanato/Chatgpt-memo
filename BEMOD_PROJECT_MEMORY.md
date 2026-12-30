@@ -1965,3 +1965,13 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ### Same-bundle-ID install warnings
 - The workflow packaging README and packager output now explicitly warn that the output retains `com.mojang.minecraftpe`, cannot coexist with the original, and must not be installed while the original-preservation requirement remains. The packager distinguishes source IPA immutability from install identity.
 - Commits: `280b5a5bc2fc22c6839693600c9bbe3fb676caed`, `9e5691b7d458da9ce1a3223dc70c1971dc700a82`.
+
+
+## 2026-12-31 parallel static audit continuation
+- Found and fixed a critical IPA packager loop bug: the source IPA ZIP entry loop appended each entry to the array it was iterating, making it unbounded. Removed the self-append. Commit `822c0c475b1dc903c1eb79b8340c3d52b8bdd8c8`. No tests or packager execution run.
+- Moved host adapter deactivation/retry off the UIKit main thread because registry teardown can wait for in-flight adapter leases. Commit `2a5fc4f327fc96be72aba7f57a6b86528a3a232f`. Source-only.
+- Reviewed workflow integration and static release checks: pinned Rust 1.86.0, both iOS targets, XCFramework generation before package resolution, ModMenu runtime link, Bootstrap dependency/RPATH, device platform/minimum OS checks. Confirmed runtime include contains C header and module.modulemap.
+- Direct GitHub Action uses references are full-SHA pinned: build-hello-mod 6/6, build-wasm-runtime 2/2, one-shot-ipa-validation 3/3. Pin format only; no attestation of commits/transitive dependencies.
+- Bootstrap startup loading, recovery marker, main-queue load, dispatcher generation invalidation/coalescing/serial drain, Mods package actions and Settings capability reporting reviewed at source level.
+- Exact Minecraft Tick/Render/thread/pointer evidence remains incomplete. Default adapter verifier is deny-all; game APIs stay disabled. WASM-only package path remains the first-IPA target.
+- Phase 4 remains OPEN pending final cross-file audit and written exit decision. Build/test/CI/Cargo/XCFramework/IPA/sign/install/device validation freeze unchanged. No final Minecraft IPA exists.
