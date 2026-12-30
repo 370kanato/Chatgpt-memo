@@ -2078,3 +2078,13 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Activation controller serializes all selection store reads/writes; imported/rejected download archive cleanup is off-main-thread. Commits `538e09ddc2c426fa5da8c6532b3e6b70541fed20`, `233230f1dee68bcb44ba45ed4eb9560f88c106b4`, `e9a662548f40f6524f3c14248d093a780b11670d`.
 - Fingerprint runtime requires exact Bootstrap dependency and Frameworks RPATH; hashing is bounded-memory streaming; __LINKEDIT vmsize remains integrity-covered. Commits `686fffa2a87174c3dac3cc90b034d4d90956cbba`, `5f2d40be93afecfe0ca7e3f6a43f33c12bbfa5a8`, `08d491371befcc4f9eb3b896c8a8ae0277f113ef`, `4a0859441a67d9ee767b94802c61b1f813cfb9ee`, `887c1a3dbc423257818521d2c0e93eeff03a3657`, `eb8d1719c43a81a5d96a077288b369aeccea0807`, `818ca137f5e60c1b3d0b7d6360c6e7d149cf2e7c`, `8af2c632fb1b55694bce09be4dfafe2277c13ce3`.
 - All additions are unexecuted source/tests. Still need real pre-sign / SideStore-signed binary comparison, XAL callback/coexistence proof, full compiler/test validation after Phase 4 exit. No IPA build or installation.
+
+
+## 2026-12-31 coordinator and package-update verification follow-up
+- Permission/event race regression now calls real `BeModInstallableWasmRuntimeCoordinator.revokePermission`; asserts it waits for an in-flight guest tick, then verifies permission denied, activation removed, isolation desired state cleared, and no later tick. Unexecuted.
+- Added stop/start race regression: replacement start waits until old native handle destruction. Unexecuted.
+- Stop/revoke always attempt live teardown even if persistence fails. Permission revoke retries direct activation/permission-store writes if package-store access fails; original storage error is still surfaced. Added fallback regression. Unexecuted.
+- Successful package update stops old live session while preserving next-launch selection for new version; regression test added. Unexecuted.
+- stopAll is serialized under activation transaction; host suspension drains queued events before coordinated stop. Adapter deactivation retry uses exponential backoff to 250 ms.
+- Mod Menu activation controller serializes selection store reads/writes; downloaded archive cleanup moved off-main-thread.
+- Remaining: permission-store write failure injection, journal phase crash-window injection, actual SideStore signed binary comparison, XAL callback/coexistence proof, and all compiler/test/device validation after Phase 4 exit.
