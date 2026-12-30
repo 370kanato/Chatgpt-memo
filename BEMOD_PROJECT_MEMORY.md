@@ -1433,3 +1433,10 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Added `LC_SEGMENT_64` metadata and each `section_64` name/address/size/file offset/alignment/relocation count/flags. The parser validates section count against command size before iterating.
 - The report now includes `dylib_dependencies`, `rpaths`, `build_version`, and `segments` while retaining existing fingerprint and exported-symbol fields. This is source-only work; no script execution, build, test, package, signing, install, or device validation was performed by the assistant.
 - User should fetch the updated script and rerun it against the same IPA to produce an expanded JSON report. The next review will classify linked libraries (system vs bundled/third-party) and inspect section names/layout for potentially relevant evidence. These metadata still do not establish callable game APIs, ABI contracts, object lifetimes, or safe hook points.
+
+
+## 2026-12-30 — Expanded Minecraft IPA evidence generated on device
+
+- User fetched the updated `Tools/inspect_minecraft_ipa.py` and successfully ran it against `Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa` in a-Shell.
+- Output `minecraft-evidence-expanded.json` was created at 605 KB (reported by `ls -lh`). This confirms the expanded inspector completed sufficiently to produce a non-empty output file; JSON parsing and metadata contents have not yet been shown, so do not claim validation of its contents.
+- Next required evidence: validate JSON and extract compact summaries of `dylib_dependencies`, `rpaths`, `build_version`, and segment/section names/sizes. Continue source-only; no BeMod build/test/package/sign/install/device validation.
