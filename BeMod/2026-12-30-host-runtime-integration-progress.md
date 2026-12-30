@@ -170,3 +170,5 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Added a snapshot-only MOD to the Tick-to-WASM dispatcher test setup so this capability combination is represented in source tests.
 - Commits: `7b97024b9b66e28c73fd02d440cbbda0ebbdb50a` (dispatcher fix), `7ca29bf478e3078d59c0c44d687a0cabd828554a` (test coverage).
 - Tests were not run because the user's build/test/CI freeze remains active. This is source-level correction only; it does not provide a concrete Minecraft adapter or make live Tick events available.
+
+- Tightened the dispatcher regression test so the snapshot-only MOD and event-only MOD are separate instances; the test no longer relies on a combined-capability MOD to make the shared fake bridge snapshot non-empty. Follow-up test commit: `5f97c23b1dffcc290a656770c631e47c3080c953`. Still not executed.
