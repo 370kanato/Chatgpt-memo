@@ -2130,3 +2130,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Added stopAll/in-flight-export/new-start regression source, commit 0b8f5288c7138e2d3f2a4f86e1f55e2e010281e3.
 - Fixed the existing replacement-start test to arm the blocked-call gate only after the initial session start, commit f14b6fc576469a59efe878711ed226b2556f4029.
 - Both tests remain unexecuted. No build/test was run; Phase 4 open, Phase 5 frozen.
+
+
+## 2026-12-31 08:37 JST — recovery API contract fix
+- Static audit found recoverIfNeeded declared permissionStore optional but dereferenced it unconditionally during stale-grant reconciliation. Changed it to a required non-optional ModPermissionStore; inspected production/test call sites pass the store. Commit 9762290170c51b5e4ce3149c5d8e71682234bf1d.
+- This is source-only; no compile/test. Full call-site/compiler validation still required after Phase 4 exit.
