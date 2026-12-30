@@ -1781,3 +1781,16 @@ Provenance: the findings above are from the user's supplied Manus report and are
 ### Accountability / communication
 - Prior guidance failed to prevent repetition of the large-JSON command and was not sufficiently explicit. Do not blame the user.
 - Be concise and precise; do not claim the crash was definitely memory exhaustion.
+
+
+## Next-session IPA delivery plan — 2026-12-31
+- User asked to plan the next day's work around actually submitting an IPA and requested that work proceed. The current hard freeze remains in force: source/static work only until every known blocker is closed and Phase 4 audit exits.
+- Fresh read-only review at project branch tip `6a4699aa450fb49552e86bf6b64558127a1638c3` found:
+  - `one-shot-ipa-validation.yml` builds a standalone Bootstrap diagnostic app/IPA, not Minecraft.
+  - `build-hello-mod.yml` creates Bootstrap/ModMenu/HelloMod framework ZIPs and a packaging-input bundle. The bundle README tells the user to run the separate IPA packager against their clean Minecraft IPA; the workflow itself does not emit the final Minecraft IPA.
+  - `tools/prepare_minecraft_ipa_dual.py` creates a new unsigned Minecraft IPA, requires Bootstrap + ModMenu framework ZIPs, checks their dependency, and validates source version metadata. Signing and device verification are separate steps.
+  - `BedrockBootstrap.xcodeproj/project.pbxproj` describes only the Bootstrap C framework target; ModMenu/Core/WASM are composed by the separate workflow script, so both build paths must be audited as one link/load graph.
+  - `ModMenuView.swift` includes Mods/Settings and package UI, but the Settings status path explicitly labels WASM runtime, Minecraft Game API, and external package execution unavailable. Do not market them as active without proof.
+- Next-session work order: (1) audit workflow artifacts/provenance and packager/load graph; (2) close adapter/dispatcher/bootstrap lifecycle contracts; (3) map Mods/Settings UI to real host callbacks and mark unavailable capabilities; (4) statically verify compact pthread analysis helper and use bounded output only if needed; (5) reconcile all work into Phase 4 static audit.
+- IPA definition: only a newly assembled Minecraft IPA based on the preserved clean source IPA, containing the verified Bootstrap + built-in ModMenu/Core + linked WASM composition and exact-build fail-closed boundary. Framework ZIPs, input bundles, diagnostic IPAs, unsigned intermediates, and source commits are not equivalent to the final signed/device-verified deliverable.
+- No compile/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation was run during this review. Build/test freeze remains unchanged. Preserve original IPA and Minecraft worlds.
