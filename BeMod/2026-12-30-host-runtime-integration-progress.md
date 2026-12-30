@@ -135,3 +135,27 @@ Remaining hard blockers:
 - SDK Mock Host simulates contracts only; it does not execute WASM or prove Minecraft callbacks.
 
 Build/test freeze remains active. No Cargo command, compile/build, tests, CI, XCFramework generation, IPA packaging/signing, installation or device validation was performed in this checkpoint.
+
+
+### MOD Store / host updater / SDK CLI / F3 telemetry pipeline follow-up (2026-12-30)
+
+Latest engineering branch head: `abdf770076819b4f46850dc9bf2abe106a2b3a0f`.
+
+Additional source changes after the previous Store checkpoint:
+- Added separate signed host IPA feed configuration in the packager: `--host-release-feed-url`, host-pinned `BeModHostReleasePublicKeys`, host version/API metadata, and a separate anti-replay trust file. Host IPA download supports up to 2 GiB and GitHub Release asset CDN redirects constrained to known GitHub hosts. Added `tools/sign_bemod_release_manifest.py` for offline Ed25519 signing of MOD/host release manifests.
+- MOD Store catalogue loading now respects the selected stable/beta channel and maintains per-channel anti-rollback sequence state. Store entries show compatibility and the downloaded package manifest is checked against the signed catalogue's MOD ID/version/Minecraft targets before import.
+- Store configuration now requires host version/API metadata as well as catalogue URL and pinned public key. No actual catalogue URL or key has been provisioned in the current host IPA.
+- Added a Java-style F3 Debug page reachable from Settings, and wired the existing HUD/F3 telemetry state into host runtime composition.
+- The existing `BeModGameEventDispatcher` was extended rather than adding a duplicate dispatcher. Added `bemod.game.events@1.0.0` as an opt-in host-dispatched export capability, distinct from permission-gated `bemod.game.snapshot@1.0.0`. It dispatches only to MODs that declared events; guest callbacks run on a bounded/coalescing serial worker, not on Minecraft's game/render thread. Render is a frame-observer notification, not a drawing hook.
+- Dispatcher publishes bounded copied snapshots to the host HUD/F3 sink. Snapshot payload includes game version, executable fingerprint, active MOD count, player/world values, sampled entity count/freshness, and render-derived FPS/frame time when available. Entity sampling is capped at 32 and refreshed every 10 game ticks; stale samples are invalidated on world generation changes. HUD telemetry publication is throttled to 10 Hz.
+- Added `SDK/Samples/f3-debug` manifest, C sample and build script, opting into events + snapshot and logging JSON snapshots. It is not a renderer drawing sample and receives no real events until the exact-build adapter is registered.
+- Aligned both SDK template Mock Host scripts with the actual ABI v3 imports (logging and permission-gated game snapshot). The self-test previously declared a non-existent storage import and attempted an undeclared snapshot call; corrected it. This was source-reviewed only, not executed.
+- Added current status and implementation limits to README, F3 spec, API capability registry, runtime README, completion plan, and engineering status.
+
+Important boundaries remain:
+- Actual Minecraft 1.26.71.01 Tick/Render hooks and concrete Game Adapter are still absent. The new event dispatcher is the host bridge that will consume those hooks, not the hook implementation itself.
+- There is no guest drawing/HUD command API yet. The built-in F3/HUD surface is fed by copied adapter snapshots only after a verified adapter is active.
+- Cargo.lock remains unverified by Cargo; iOS XCFramework is not generated or linked.
+- The signed Store and host IPA update flows are source-integrated but require actual catalogue/feed URLs and Ed25519 public keys embedded into a new host IPA. Host IPA installation remains a user action through SideStore.
+
+No Cargo command, compiler/build, tests, CI, XCFramework generation, IPA packaging/signing, installation or device validation was performed. The user's existing build/test/CI/package/install/device-validation freeze remains active.
