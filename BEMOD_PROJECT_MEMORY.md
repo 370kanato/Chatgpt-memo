@@ -1741,3 +1741,11 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - a-Shell instructions: `docs/ONE_SHOT_IPA_ANALYSIS.md`; pinned runner commit `4c2ef569b7259c745384bf1e82fd609662628b31`; pinned helper source commit `0e42f66ce1df53f9b58560e2f282cfcf61a4cc2b`.
 - Static code review only; analyzer and tests were not executed due to the explicit freeze. It finds direct BL-to-stub callers only and does not establish runtime thread or hook safety.
 - Audit/roadmap docs updated in commits `9a8d96f86dda25a989e8ac9302bb9feb2979f0e3` and `40f754fb7bfe6fa510a54a2f71321eda150f3e4f`.
+
+
+## a-Shell crash avoidance and compact pthread trace (2026-12-30)
+- User's a-Shell app crashed after a one-line Python post-processing command loaded the entire `BeMod_IPA_OneShot_Report/callers_23a7c_deep.json` via `json.load`. Exact cause is unconfirmed; likely memory/output pressure, so do not repeat this full-file load.
+- Preserved the nine BLR context sites supplied by the user in conversation; no need to regenerate that extraction.
+- Added `--summary-only` to `Tools/find_macho_import_callers.py` on the active branch. Commit: `71f0db2fe236cbae1572cf474b1980e1320979e4`. This emits compact callsite/caller ranges and conservative x2 provenance without instruction windows.
+- Next action: run only this focused helper directly against the IPA (12 callsite cap), not the full one-shot report or large JSON post-processing.
+- No build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation was performed; explicit freeze remains in force.
