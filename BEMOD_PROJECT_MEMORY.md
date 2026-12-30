@@ -1552,3 +1552,16 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - The section-aware `__objc_selrefs` dereference correction is now supported by user-run evidence for these samples. Type encodings look plausible but do not prove full ABI, semantics, object lifetime, thread affinity, or safe calls.
 - Next: compact summary across all 174 class records; classify app/Bedrock classes versus UIKit/third-party SDK classes; then inspect protocol/ivar cross-references with bounded pointer validation. Do not activate game hooks based on metadata names.
 - Build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device freeze remains active until all identified blockers are resolved.
+
+
+## 2026-12-30 — Parallel build-readiness audit
+
+- Active project branch after the latest source-only audit: `feature/bemod-settings-files-optimization-20261229`, HEAD `8a128db61c513290ae17bf9943153f7b89b28c3f`.
+- Corrected Minecraft 1.26.71 factory-window interpretation: `0x10001e410` is a distinct callable/result/cleanup routine; `0x10001e468` invokes the runtime `mCreateGame` target; it does not directly store to `_minecraftGame`. The `startApp` virtual call at byte offset `+0xf8` remains unidentified. `getMinecraftGame` is borrowed; `shutdownApp` clears game/platform pointers before destruction; main-thread queue semantics remain unproven.
+- Fixed the ARM64 partial decoder's 14 SP-base LDP/STP misdecodes and added LDAXR/STLXR decoding. Regression tests were added but not run.
+- Fixed WASM normal-disable stop-hook rejection; aligned fixed stack/payload/instance ceilings, added manager instance enforcement, rejected unsupported wall-clock deadlines, and restricted session construction behind the manager. Tests were added but not run.
+- Fixed iOS manual build workflow Core source list, conditional Rust static-library linking, Bash 3.2 argument-array handling, and static-library link order. Workflow not run.
+- Corrected WASM project template metadata and updater/permission UI documentation. `.bemod` permission consent/revocation UI exists, but Rust still only exposes logging; no permission-bearing dispatcher exists.
+- Remaining blockers: missing Cargo.lock/XCFramework; WASM runtime not app-integrated; no game APIs or safe +0xf8 target; no concrete .bedatapack resource adapter; updater roots/Keychain anti-rollback/startup health recovery not integrated; no current-branch validation.
+- Full session record: [SESSION_2026-12-30_BUILD_READINESS_PARALLEL_AUDIT.md](SESSION_2026-12-30_BUILD_READINESS_PARALLEL_AUDIT.md).
+- Build/test/CI/Cargo/XCFramework/IPA/sign/install/device freeze remains active.
