@@ -2001,3 +2001,5 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - User has authorized choosing whichever install identity strategy is technically viable. Original Minecraft app and worlds must still be preserved; same-ID replacement remains prohibited without proven backup/restore.
 - Exact post-injection/re-sign executable identity binding and XAL callback routing remain unresolved. Keep game APIs fail-closed; do not switch to version-only identity.
 - Phase 4 remains OPEN; Phase 5 remains frozen; no final IPA exists.
+
+- Follow-up roadmap ledger commit: `9a534b2a012624f19266c6f29a9fea60be6ca459`. Phase 2/3 remain in progress; Phase 4 is explicitly marked IN PROGRESS / OPEN, not exited.
