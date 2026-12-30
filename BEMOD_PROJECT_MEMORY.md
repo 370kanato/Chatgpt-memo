@@ -1518,3 +1518,12 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Added bounded classlist → class_t → class_ro_t name extraction in `Tools/inspect_minecraft_ipa.py`. Observed classlist rebase targets numerically align with the `__DATA,__objc_data` VM address range, so targets are treated as absolute VM addresses and mapped through file-backed segment ranges. Initial draft's extra image-base addition was corrected before user validation.
 - Source commit `5343451e8abe19867f257d728c09a32874e46916` (blob `1d76d2a95b32fc6d8fd284607b7333e2b110111c`) has not yet been run against the IPA. Need inspect resulting class names/errors before proceeding to method-list parsing.
 - No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation were performed.
+
+
+## 2026-12-30 Objective-C class metadata and method-list progress
+- User successfully ran the inspector at commit `5343451e8abe19867f257d728c09a32874e46916` on the exact Minecraft 1.26.71 IPA.
+- Result: Objective-C classlist entries 174, class records 174, named classes 174, errors 0. Confirmed names include `minecraftpeViewControllerImpl`, `minecraftpeAppDelegate`, `GameControllerHandler_apple`, `KeyboardAndMouseHandler_apple`, and other app/framework classes.
+- The prior chained-fixup result remains 779,585 pointers (43,014 binds; 736,571 rebases), zero errors. Objective-C pointer-slot counts are section slot counts, not API proof.
+- Added bounded Objective-C method-list extraction for small relative and large pointer forms, selector/type-encoding strings, and implementation-address metadata. Commits: `ba0678667f46c198e0a982ae17fe9b2c844b66f1`, followed by correction `b96376619892384a6fd030c4c7feff8a92c6b1f4` for indirectable selector pointer handling.
+- Method-list parser has not yet been run against the IPA; user output is pending. Do not infer safe hooks or callable APIs from static metadata alone.
+- Build/test/CI/sign/install freeze remains active until all identified blockers are resolved.
