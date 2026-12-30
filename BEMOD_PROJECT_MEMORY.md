@@ -2192,3 +2192,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Repository tree/source scan found no XAL callback handler or URL-scheme registration/redirect implementation in the current source tree. Existing Minecraft XAL scheme evidence is external IPA metadata only. Therefore XAL coexistence is an unresolved integration blocker, not a code path that can be fixed by changing Bundle ID alone.
 - UI/package/recovery pass reviewed ModMenu startup recovery gating, detached package recovery, runtime generation invalidation on suspension, and coordinator-level serialized stop/revoke. Full UI lifecycle and Swift concurrency correctness still require the prohibited compile/test/device pass.
 - No build, compile, test, CI, framework generation, IPA packaging/signing, install, or device validation was performed. Phase 4 remains OPEN; Phase 5 remains frozen; original Minecraft app/worlds remain protected; no final IPA exists.
+
+
+## 2026-12-31 08:47 JST — Mod Menu launch responsiveness
+- Kept BootstrapSnapshotBridge.readSnapshot on main thread due its C borrowed-pointer/main-thread contract, but moved embedded framework discovery, manifest parsing, activation JSON read, dependency resolution and selection-marker recovery to a utility detached task before presenting the sheet. Added duplicate-open guard and marked catalog result Sendable. Commits cdaa0f0f8a3a8be01e713029cb24df80dd02c269, dfdde5f49d14ca1515f5b6cb61d61d3bd5906b6d, d33abfe5359474dc8de075654395888a958bf6ea.
+- Source-only; no build/test/UI validation. Freeze remains.
