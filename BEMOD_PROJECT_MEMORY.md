@@ -1542,3 +1542,13 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated `Tools/inspect_minecraft_ipa.py` to detect relative selector targets inside `__objc_selrefs` and dereference the chained pointer slot before reading the string. Source commit: `28676a419731ebd09aa8440e560fb5a491568b6f`.
 - Updated project records: `docs/ENGINEERING_STATUS.md` commit `754c9d2e6aad2227564e6b77badec4dfb3947e7a`; `docs/FOUNDATION_FREEZE_CHECKLIST.md` commit `ec115b42dacdcaf7d640037e98cd4f6ace0f4afa`.
 - Next user action: run the exact `28676a4` inspector against the same IPA and share readable selectors plus diagnostics/errors. This correction is source-only and unvalidated. No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation. Build freeze remains active.
+
+
+## 2026-12-30 — User validated Objective-C selector decoding correction
+
+- User ran inspector commit `28676a419731ebd09aa8440e560fb5a491568b6f` on the exact Minecraft 1.26.71 IPA; JSON output: `minecraft-evidence-objc-fixed.json`.
+- Three classes decoded successfully with no reported errors: `DocumentManager_iOS`, `GameControllerHandler_apple`, and `minecraftpeViewController`.
+- Readable selector examples: `loadFromContents:ofType:error:`, `data`, `setData:`; `onConnectController:`, `onDisconnectController:`, `setupController:`, `processButton:withState:`, `processStick:x:y:`; `viewDidLoad`, `pickSkinImage:`, and image-picker delegate methods.
+- The section-aware `__objc_selrefs` dereference correction is now supported by user-run evidence for these samples. Type encodings look plausible but do not prove full ABI, semantics, object lifetime, thread affinity, or safe calls.
+- Next: compact summary across all 174 class records; classify app/Bedrock classes versus UIKit/third-party SDK classes; then inspect protocol/ivar cross-references with bounded pointer validation. Do not activate game hooks based on metadata names.
+- Build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device freeze remains active until all identified blockers are resolved.
