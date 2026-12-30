@@ -1715,3 +1715,12 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - Focused tests exist for registry lock release and partial handler-registration rollback, but were not executed.
 - No source code changed and no build, test, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation was run. The build/test freeze remains active.
 - Implementation audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md`, section 9 (branch `feature/bemod-foundation-integration-20261230`).
+
+
+## IPA release roadmap (2026-12-30)
+- User requested a single efficient roadmap to the first IPA and asked to proceed along it.
+- Created `docs/IPA_RELEASE_ROADMAP_20261230.md` on `feature/bemod-foundation-integration-20261230` (commit af6024ef71c99772da7b776f88679d5ac96fd62b). It defines dependency-ordered phases: inventory/scope; exact IPA binary evidence; host/runtime integration; product/package flow; static release audit; one deliberate validation/build pass; device release gate; post-release gameplay capabilities.
+- Critical sequencing: existing user freeze remains absolute until Phase 4 static audit has no known source-side blockers. No compilation, tests, Cargo, CI, XCFramework, IPA assembly/signing/install/device validation before then. Once Phase 4 exit is genuinely met, validation/build is authorized without another approval request.
+- First IPA scope is loader/runtime + built-in Mods/Settings + package management + exact-build fail-closed adapter boundary. F3, entity culling, FPS hooks, gameplay writes, and schematic features remain evidence-gated follow-on features, not fabricated release claims.
+- Immediate next work follows Phase 1: trace `pthread_create` -> platform-thread start routine -> `update/_update/onTick`; locate frame function implementations/callers; then game pointer publication and shutdown lifetime.
+- The roadmap explicitly preserves original IPA/test IPAs and requires a proven Minecraft world backup/restore path before any destructive reinstall or app replacement.
