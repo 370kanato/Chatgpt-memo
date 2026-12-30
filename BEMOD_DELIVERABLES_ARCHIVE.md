@@ -33,7 +33,7 @@ Known source deliverables already committed there include:
 
 - WASM runtime Rust crate and C ABI: `Runtime/BeModWasmRuntime/` (including `Cargo.lock`, `src/lib.rs`, public header, and `build-xcframework.sh`).
 - Dispatch-only runtime workflow: `.github/workflows/build-wasm-runtime.yml`.
-- Swift runtime coordinator and host API registry/bridge: `Sources/BedrockModCore/`.
+- Swift runtime coordinator and host API registry/bridge: `Sources/BedrockModCore/` (latest community-store download hardening: engineering commit `320fd73a05a9fadb8b75211f5b906b2601eb80d1`; source-only, unbuilt).
 - Built-in HUD and Mod Menu integration: `Sources/BedrockModMenu/`.
 - Entity-culling policy: `Sources/BedrockModCore/BeModEntityCullingPolicy.swift`.
 - SDK templates, CLI resources, sample mods, and architecture/update/ecosystem documentation: `SDK/`, `Sources/BeModPackageCLI/`, `docs/`.
@@ -50,3 +50,4 @@ The current branch's exact HEAD and per-file commit history must be refreshed fr
 ## Update log
 
 - 2026-12-30 — Established this archive policy and initial inventory. Existing source files remain in the engineering repository; this memo repository is the durable index and record.
+- 2026-12-30 — Indexed community-store download hardening commit `320fd73a05a9fadb8b75211f5b906b2601eb80d1`; source-only, not built or tested.
