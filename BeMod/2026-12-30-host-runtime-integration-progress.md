@@ -240,3 +240,12 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 
 
 - Follow-up source review corrected the new concurrent activation regression test's Swift string interpolation (the earlier source text had escaped the interpolation literally). Correction commit: `0e713de4b96dad7a1c827deef8ce216bda793b61`. Test remains unexecuted under the build/test freeze.
+
+
+### Activation-choice transaction serialization (2026-12-30)
+
+- Follow-up review found that the Mod Menu enable/disable callback and runtime stop path still wrote activation state outside the package transaction lock. Although individual file writes are now process-serialized, a multi-step install/update transaction could still overwrite a user toggle made between its activation read and commit.
+- Added `InstallableModPackageUpdateCoordinator.setEnabled(...)`, which serializes user enable/disable choices with install/update/remove and validates that an exact package is installed before enabling it.
+- Routed the Mod Menu toggle through this coordinator method. Runtime stop now clears the MOD's activation selection through the coordinator's transaction-locked `deactivate` operation before setting isolation records stopped and releasing the runtime instance.
+- Engineering commits: `2be705f9c841650899d24e64d269e11b2835a2cc` (transaction coordinator), `830362e45dc3416b0dcad5a066a4e90c09b61683` (runtime stop), `1eeb72540d38ac35bac5801031e9bd26a67df9ba` (Mod Menu callback), and `af42a365e4e845ca37e9157ae3bea848281fab35` (explicit installed-package guard).
+- These are source-only concurrency/state fixes. No build, compile, test, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was run.
