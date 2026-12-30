@@ -1645,3 +1645,8 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - The new helper evidence links both previously observed queue-operation candidates to a common capacity-management routine. It strengthens the MPMC queue interpretation but does not identify producer vs consumer, exact node/callable layout, or the thread that drains the queue.
 - Next static-only step: inspect the full caller windows around `0x100022418–0x1000227e4` and `0x1000227e4–0x100022b4c` with argument/state tracking, and resolve the undecoded words in constructor/helper paths before assigning queue operation roles. Then trace the consumer/drain call chain to its thread/lifecycle boundary.
 - No builds, tests, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation were performed. The user's build/test freeze remains active.
+
+
+## 2026-12-30 — exact IPA queue caller comparison
+
+The full windows for 0x100022418 and 0x1000227e4 were captured. The former contains atomic retry/CAS-style loops and initializes a 104-byte allocation before calling shared helper 0x100022be4. The latter uses a different set of object fields and calls the same helper, plus an indirect vtable +24 call at 0x1000228fc. Shared helper 0x100022be4 allocates and appears to resize/migrate an internal slot array. Evidence supports concurrent queue/node management, but does not yet prove enqueue/dequeue roles, callback execution semantics, or thread affinity. Next analysis: decode remaining .word instructions, map object fields and xrefs, and trace the indirect callable invocation to a proven thread/lifecycle contract. Build and runtime validation freeze remains in force.
