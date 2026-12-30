@@ -20,7 +20,7 @@ Deliver an iPhone Minecraft Bedrock MOD loader where people can install/manage M
 - `tools/prepare_minecraft_ipa_dual.py`: optional `--minecraft-version X.Y.Z[.W]` writes the explicit key; omitting it removes the key so target matching fails closed.
 - `Package.swift`: `BEMOD_REQUIRE_WASM_RUNTIME=1` guard refuses a release package build without the XCFramework.
 - `.github/workflows/build-hello-mod.yml`: full ModMenu framework build now requires iOS + simulator XCFramework slices and links the static Rust runtime; no diagnostic-only fallback is accepted.
-- Added tests for API permission metadata and exact-build adapter registry behavior. They have not been run.
+- Added tests for API permission metadata, ABI v3 snapshot permission/revocation/size limits, exact-build adapter registry behavior, optional lifecycle exports, and a fake-adapter Tick-to-WASM snapshot flow. They have not been run.
 
 ## Critical limitations that remain
 1. The actual `BeModWasmRuntime.xcframework` is not present and `Runtime/BeModWasmRuntime/Cargo.lock` is absent. Therefore no actual iOS binary link has been produced yet. The source link wiring and workflow enforcement are present, but link completion is not proven.
@@ -38,5 +38,5 @@ No build, compile, test, CI, Cargo build/test, XCFramework generation, IPA packa
 2. Produce and commit a real Cargo.lock from the pinned Rust toolchain, then generate and link iOS/simulator XCFramework after the source-completion gate.
 3. Add real host fingerprint evidence ingestion and an adapter evidence verifier backed by checked-in artifacts.
 4. Continue reverse engineering only the exact Minecraft game lifecycle callsites needed for the adapter, then implement the first narrow Tick + read-only player/world snapshots with proven thread/lifetime contracts.
-5. Connect those adapter APIs to WASM guest calls/imports; only then expose them in SDK and Mod Menu.
+5. Add real rendering/HUD and entity-culling capabilities only after their game-thread/render-thread contracts are proven.
 6. Complete rollback implementation and static security/lifecycle review before the build freeze lifts.
