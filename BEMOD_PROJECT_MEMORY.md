@@ -2218,3 +2218,12 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 08:51 JST — queued event revoke regression
 - Strengthened permission-revoke race test: emit a second tick while the first guest export is blocked; after revocation stops the session, the queued/coalesced event must drain without a second guest callback. Commit 1d12f2bf843df60dfab6298d4662de5bc89765bf. Unexecuted.
+
+
+## 2026-12-31 — user approved sacrificing official Minecraft app/data for BeMod replacement
+- User explicitly clarified that the official Minecraft app's data does not need to be preserved; losing it is acceptable. This relaxes the prior preservation constraint and authorizes choosing a same-Bundle-ID replacement strategy if technically necessary.
+- Current packager source requires `CFBundleIdentifier == com.mojang.minecraftpe`, preserves the original `CFBundleURLTypes` (including `ms-xal-000000004c17c01a`), and prints an install warning that the output cannot coexist with the original Minecraft app. Therefore the current packaging identity already follows the replacement model; no Bundle ID mutation is required.
+- Consequence: the duplicate custom-URL-scheme conflict can be removed by having only the BeMod-signed Minecraft app installed. Depending on iOS signing identity, the official App Store app may need to be uninstalled before SideStore installs the re-signed same-ID build. This is a deployment-path hypothesis to validate later, not a claim that installation or XAL authentication is proven.
+- XAL callback scheme must remain intact. Same-ID replacement removes the two-app scheme collision but does not by itself prove the exact 1.26.71 XAL callback flow or Xbox sign-in success.
+- Original app/world preservation is no longer a release requirement. Still do not uninstall or overwrite anything before a built IPA is ready and its install path is verified.
+- This user decision does NOT lift the previously explicit build/test/CI/package/sign/install/device-validation freeze. Continue source-only work until Phase 4 static audit exit; no build/test was run as a result of this clarification.
