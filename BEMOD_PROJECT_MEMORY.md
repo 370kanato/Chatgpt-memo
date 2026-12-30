@@ -1565,3 +1565,14 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Remaining blockers: missing Cargo.lock/XCFramework; WASM runtime not app-integrated; no game APIs or safe +0xf8 target; no concrete .bedatapack resource adapter; updater roots/Keychain anti-rollback/startup health recovery not integrated; no current-branch validation.
 - Full session record: [SESSION_2026-12-30_BUILD_READINESS_PARALLEL_AUDIT.md](SESSION_2026-12-30_BUILD_READINESS_PARALLEL_AUDIT.md).
 - Build/test/CI/Cargo/XCFramework/IPA/sign/install/device freeze remains active.
+
+
+## 2026-12-30 — Factory-window and helper-analysis expansion
+
+- Re-opened the Library's `minecraft-factory-window.json` and follow-up static-analysis PDF. Confirmed `0x10001e410` is a distinct `LC_FUNCTION_STARTS` function, range `[0x10001e410, 0x10001e628)`.
+- `0x10001e468` is `blr x11`, invoking a runtime target loaded from the erased `mCreateGame` callable target's internal +0x10 slot. It is not a fixed VA, Objective-C method, or game-object vtable call. Logical type is `std::move_only_function<std::unique_ptr<IMinecraftGame> ()>`; concrete target and hidden-result ABI remain unresolved.
+- Correct distinction: factory callable invocation is inside the separate function at `0x10001e410`; `startApp` ends before that and separately calls the game's vtable byte offset `+0xf8` at `0x10001e3fc`.
+- Added `Tools/disassemble_macho_functions.py` to emit bounded full-function windows for selected VAs using `LC_FUNCTION_STARTS`, raw ARM64 words, and direct-BL target summaries. Commit `fc048cde40228d24411307fe5e5146620ce10966`.
+- Updated `Tools/run_ipa_one_shot_report.py` to fetch the analyzer from that immutable commit and automatically inspect factory/cleanup helpers, queue constructor/destructor helpers, `enqueueForMainThread:`, `getMainThreadQueue`, and shutdown helper. Commit `47141a4bc846818d219ab6bdbf8af0d6626352dc`.
+- Updated engineering status with the refined evidence and source audit: commit `69eb34045067dc4e692ce7155f8559ffcea01890` (feature branch).
+- The new deep helper pass has not yet been run against the IPA. No build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation occurred; freeze remains active.
