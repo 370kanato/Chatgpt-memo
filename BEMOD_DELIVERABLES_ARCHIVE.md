@@ -69,3 +69,10 @@ The current branch's exact HEAD and per-file commit history must be refreshed fr
 - Removed the stale unconditional import. The remaining guarded import sets `Cs = None` when Capstone is unavailable, and the caller tracer uses the project's `decode(word, pc)` fallback while retaining raw instruction bytes and marking register annotations unavailable.
 - Corrective engineering commit: `32dc5af844b61d5e6d11df9e86052789d92d2a9f`.
 - User should re-download the script and rerun the exact command. The previous zero-byte JSON is invalid; no IPA analysis has yet been produced. No test, build, Cargo, XCFramework, packaging, or device validation was run.
+
+
+## Raw download cache diagnosis (2026-12-30)
+
+- User's retry still downloaded a 7,973-byte script whose line 20 unconditionally imported Capstone. The committed corrected file is 9,268 bytes and line 20 imports only the local lifecycle helper; Capstone is imported inside a guarded `try/except` at lines 22-25.
+- Verified the corrected content through GitHub at immutable commit URL `https://raw.githubusercontent.com/370kanato/Bedrock-iOS-ModLauncher/32dc5af844b61d5e6d11df9e86052789d92d2a9f/Tools/trace_minecraft_direct_callers.py`. Use the commit-pinned raw URL rather than the mutable branch URL to avoid stale raw content/cache.
+- The repeated 0-byte output remains invalid. No IPA analysis evidence exists yet; no tests/builds were run.
