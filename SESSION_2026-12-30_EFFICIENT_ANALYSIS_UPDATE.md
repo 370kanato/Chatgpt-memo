@@ -78,3 +78,8 @@ The runner will refresh all analyzer dependencies before the next execution. The
 3. The Objective-C ivar names and offsets needed to resolve the global ivar-offset loads in the lifecycle code.
 
 These source changes have not been run against the IPA yet. No build/test/CI/compile/sign/package/install/device validation was performed. The build/test freeze remains active.
+
+
+## Getter ABI evidence
+
+The already uploaded IPA metadata records `getMinecraftGame` as Objective-C type encoding `^v16@0:8` at `0x10001d5dc`: it returns a `void *`. Its raw code window loads a pointer through an ivar-offset global and returns it directly; no retain/copy operation is visible in this short body. This does not establish ownership or lifetime, and the field name/offset mapping remains pending the new ivar metadata output. A symbol-name search in the exported-symbol list found no obvious `MinecraftGame`, `ClientInstance`, or `GameInstance` names, but that absence does not prove the internal types are absent.
