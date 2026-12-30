@@ -72,7 +72,7 @@ No Cargo command, build, compiler, tests, CI, XCFramework generation, IPA packag
 
 ### One-tap signed MOD update and HUD mounting follow-up
 
-Latest engineering branch head at this checkpoint: `296d7e5ccbd7f75329e8acd06bcd3e0e02a2cd6b`.
+Latest engineering branch head at this checkpoint: `96132dc7f42ceaa49469d21feeeda99e0c42928c`.
 
 - ModMenu Settings now exposes both signed-feed checking and a one-tap `Download and install signed MOD update` action.
 - The action only applies signed `.bemod` artifacts with component IDs in the `mod.<id>` namespace. Host IPA releases are explicitly identified and must be installed via SideStore/another authorized installer.
@@ -83,3 +83,5 @@ Latest engineering branch head at this checkpoint: `296d7e5ccbd7f75329e8acd06bcd
 - HUD Settings toggle now mounts/unmounts the transparent SwiftUI HUD as a child of the Minecraft host view controller. It shows only supplied telemetry; default state reports waiting for a verified adapter. It is not yet fed by live Minecraft data.
 - Corrected SDK runtime README and packaged CLI README from ABI v2 to ABI v3; corrected stale runtime capability descriptions.
 - No Cargo build, compile, test, CI, XCFramework generation, IPA packaging/signing, installation, or device validation was run. The Cargo.lock seed remains unverified by Cargo; the manual XCFramework workflow remains undispatched.
+
+- Final updater UI refinement: signed feed checks now compare the offered SemVer against the installed MOD or current BeMod host version; the apply action skips a MOD release that is already installed at the same or newer version. Latest branch head: `96132dc7f42ceaa49469d21feeeda99e0c42928c`.
