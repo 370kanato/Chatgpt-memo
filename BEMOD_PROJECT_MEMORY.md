@@ -1613,3 +1613,12 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated the one-shot runner to refresh dependencies from immutable decoder-fix commit fc7f9919ce7d57253c90a907326a730e99bbfacc, so the next run on a-Shell receives the corrected disassembler.
 - BeMod source branch commit for decoder fix: fc7f9919ce7d57253c90a907326a730e99bbfacc. Runner pin update commit: 6d46c8d3b18c279b258a9b31f994810bc5405952. Completion-plan documentation update: eae6985359ed546a3f2f71992b5c7b8d45b8ecba.
 - No tests or analysis rerun were performed here; build/test freeze remains active. User should rerun the existing command from Documents: python3 run_ipa_one_shot_report.py "Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa". Then inspect runs.indirect_branches. A successful scan only inventories indirect branch sites and candidate register provenance; it does not prove ABI, thread, queue-consumer identity, lifetime, or hook safety.
+
+
+## 2026-12-30 — Follow-up: local one-shot runner remained stale
+
+- User reran the root-level a-Shell command after the shared decoder fix, but received the exact same KeyError from the old decoder expression at line 174.
+- Verified via GitHub fetch that both immutable decoder-fix commit fc7f9919ce7d57253c90a907326a730e99bbfacc and the active branch contain the corrected decoder. Therefore the repository source is fixed; the local a-Shell run did not refresh to it.
+- Likely cause: the already-downloaded root-level `run_ipa_one_shot_report.py` was not replaced after its branch copy was updated, so it still pins analyzer downloads to the older d381bb1d463ba74cde3491704279bbdb028bf4f4 commit. Download the current branch runner into Documents root before rerunning. The current branch runner pins dependency refresh to fc7f9919ce7d57253c90a907326a730e99bbfacc.
+- If needed, inspect `analyzer_dependencies["disassemble_minecraft_lifecycle.py"].sha256` in report.json to verify which source was actually downloaded. No IPA changes or tests/builds were performed; build/test freeze remains active.
+- Completion-plan follow-up commit: c6d50d96a232d5f248c480f5332d917ecb6bc23c.
