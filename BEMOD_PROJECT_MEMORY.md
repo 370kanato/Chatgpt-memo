@@ -2124,3 +2124,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Added unexecuted stopAll/start regression test: a blocked in-flight guest export must finish, old native handle must be destroyed, and only then may a new MOD session start. Commit 0b8f5288c7138e2d3f2a4f86e1f55e2e010281e3.
 - Corrected the existing replacement-start test so its fake bridge blocks the intended invoke after initial session startup, not an optional on_start export. Commit f14b6fc576469a59efe878711ed226b2556f4029.
 - No tests/builds run. This adds source coverage only; Phase 4 remains OPEN and Phase 5 frozen.
+
+
+## 2026-12-31 08:35 JST — stopAll race follow-up
+- Added stopAll/in-flight-export/new-start regression source, commit 0b8f5288c7138e2d3f2a4f86e1f55e2e010281e3.
+- Fixed the existing replacement-start test to arm the blocked-call gate only after the initial session start, commit f14b6fc576469a59efe878711ed226b2556f4029.
+- Both tests remain unexecuted. No build/test was run; Phase 4 open, Phase 5 frozen.
