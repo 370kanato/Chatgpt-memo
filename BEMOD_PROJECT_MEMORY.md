@@ -1875,3 +1875,51 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - IPA packager now writes/validates a temporary archive and atomically publishes using a no-overwrite hard link. Added tests; not run. Packaging-input provenance now hashes the packager script as well as framework ZIPs.
 - Voice-chat architecture research: stock Simple Voice Chat does not officially support Bedrock/custom clients. Its public API does expose AudioSender for players without the client mod and PlayerAudioListener for a player's incoming Opus packets; Geyser/Floodgate exposes Bedrock player UUID identification. Preferred candidate is a BeMod companion Java server plugin that bridges Geyser/Floodgate player to SVC via public API and communicates with native iOS client over a separate authenticated transport. Not validated; requires server plugin and separate endpoint. Does not block first IPA.
 - No build/compile/test/CI/Cargo/XCFramework/IPA packaging/sign/install/device validation occurred. Phase 4 remains open; no final Minecraft IPA exists.
+
+
+## 2026-12-31 continued parallel source-only progress
+
+Latest implementation branch: `feature/bemod-foundation-integration-20261230`
+Latest source commit: `fb9cdd39aafcd75bd9b5382ad307a026fc69c9d3`
+Roadmap: `docs/IPA_RELEASE_ROADMAP_20261230.md`
+Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md`
+
+### Lifecycle
+- ModMenu now starts runtime suspension on `UIApplication.willResignActiveNotification`, earlier than the prior did-enter-background notification.
+- Adapter registry lifecycle transition lock is acquired nonblockingly. Cross-thread lifecycle reentry during adapter-owned transition methods returns a transition-in-progress result rather than waiting on the transition lock.
+- Registry `deactivate()` now returns whether teardown completed. Host suspension retries deactivation asynchronously while a concurrent transition is active; guest event generation is invalidated immediately, and WASM stop is queued only after adapter teardown succeeds.
+- Added cross-thread activation reentry regression coverage. Not run.
+
+### IPA packaging
+- Added 50,000-entry per-archive limit and rejection of duplicate/case-insensitive paths, special ZIP entry types, and file/directory prefix conflicts across source IPA and framework archives.
+- Framework destination checks reject case-folded collisions and parent-file blockers.
+- Packager now parses Mach-O `LC_ID_DYLIB` and requires exact `@rpath/<Framework>/<Executable>` install names for Bootstrap, ModMenu, and embedded native MOD frameworks. ModMenu still requires the Bootstrap dependency and `@loader_path/..`.
+- Added Python tests for archive path defenses and Mach-O install-name parsing. Not run.
+
+### Product surface source trace
+- Package import inspects requested permissions and requires explicit consent before install/enable.
+- Package enablement is saved for next launch; disabling a currently active package stops its runtime session.
+- Permission revoke persists revocation and next-launch disablement before guest teardown.
+- Package update/removal/rollback use the shared transaction coordinator.
+- Data-only packages are stored and validated but not applied to Minecraft.
+- Settings reflects current WASM runtime status and keeps Minecraft Game API unavailable until an exact-build adapter is verified.
+
+### Source commits
+- Early suspension notification: `714bb97b89446f17284e4194a8830fce49a1b3a4`
+- Nonblocking registry transition gate: `05261ee9be8f4f26ba780278e4c22f78c6154afe`
+- Cross-thread lifecycle test: `1ae9aef74125cee4f8aad3420fb4064dda0d5f7f`
+- Test capture correction: `6e6ad92c33d6c34a4825b2992592ff88d1d0eb01`
+- Deactivation completion result: `f8cb64925b30abe1bd21e19b33e3964957dc6979`
+- Host suspension retry: `dba966d081fdad6cd42fa15955f74f0a6553ec5e`
+- ZIP validation hardening: `1d69b2703dbeb5aeb1c365ae99f587f47d1fb962`
+- ZIP tests: `94bdc5ede75a7a27ff008c40296dfd7d2bfc99b7`
+- Mock import: `2f1a8511ba4b1db313a69033ce0ed6c3a0f40d96`
+- Mach-O install-name validation: `4c78efc55db1055eac6436e9a1c995f538cb94ed`
+- Mach-O terminator correction: `429c01e17f781c43e080e4479cb625be222f6d9d`
+- Mach-O tests: `cd0a63718355b2b9c956c87fa8c2f9529e82d167`
+- Test fixture correction: `fb9cdd39aafcd75bd9b5382ad307a026fc69c9d3`
+
+### Validation and remaining blockers
+- No tests, Python syntax checks, Swift compile, build, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation was run.
+- Phase 4 remains open. Exact-build pthread start routine, Tick/Render implementation/callers, game pointer publication, and engine callback thread/lifetime are still unproven. No game adapter is enabled. Framework load/signature/SideStore/device behavior remain unverified.
+- No final Minecraft IPA exists. The user's build/test freeze remains in force until Phase 4 exit criteria are actually met.
