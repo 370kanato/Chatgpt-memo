@@ -1497,3 +1497,10 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated `Tools/inspect_minecraft_ipa.py` to parse bounded fixups header and starts-in-image/starts-in-segment metadata (version, offsets/formats, per-segment pointer format, page size, segment offset, page count/start entries). Commit `6272908bc11001169c96d4c310a52362f5d5fb5a`, blob `e9fe32c9e423b8b1449eec751742c0ac25fe24d7`.
 - Important limit: the new parser does not decode individual pointer chains or claim Objective-C method ownership. Next step is to capture the actual pointer-format metadata from a-Shell, then implement only the format(s) actually present with strict bounds and explicit unsupported cases.
 - No BeMod build/test/CI, Cargo/XCFramework, IPA packaging/signing/install, or device validation was performed.
+
+## Raw chained-pointer decoding added (2026-12-30)
+
+- User supplied the target IPA fixups metadata: version 0; imports_count 5,484; segment records 2 and 3 present; both use pointer format 2 with 16 KiB pages (481 and 107 pages respectively). This identifies `DYLD_CHAINED_PTR_64` as the first format to support; it does not by itself identify Objective-C object pointers or callable game APIs.
+- Updated `Tools/inspect_minecraft_ipa.py` to walk format-2 pointer chains using the `next` field (4-byte stride), handle page multi-start overflow entries, distinguish bind/rebase raw fields, cap traversal and samples, and report unsupported formats or bounds/cycle errors. It deliberately does not resolve runtime addresses or infer callable APIs.
+- Source commit: `0a2df1f6481ab6ec03426281950643abf02e7595`. This is a source-only change; it has not yet been run against the IPA. User should fetch this exact commit and share compact decode counts/status/errors and a few samples.
+- No BeMod build, tests, CI, Cargo compile, XCFramework, IPA packaging/signing, installation, or device validation was performed. All freeze gates remain open.
