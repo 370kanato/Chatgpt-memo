@@ -1269,3 +1269,29 @@ Latest source commit at this checkpoint: `b78bafd599416474c920b384a0252e8a96b334
 
 ### Validation boundary
 No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, install, or device validation was run. All added tests are source only. The user's conditional build permission remains inactive until implementation blockers and source review are complete.
+
+
+## 2026-12-30 ABI v2 / signed MOD update integration checkpoint
+
+Implementation branch: `feature/bemod-settings-files-optimization-20261229`
+Latest source commit: `599a2df2ae51ddcd0cc26d7f85810df961dee65d`
+
+### Additional source changes
+- Rust runtime ABI bumped to v2. `bemod_instance_create` accepts a 64-bit host API mask; only known bits are accepted. The `bemod.log` import is admitted only when logging bit is set. Unknown imports remain rejected. C header, Rust tests and Swift native bridge signatures were updated.
+- Added Swift host API version registry: exact `bemod.logging@1.0.0` supported; unknown/mismatched required APIs fail closed; optional unknown APIs are ignored. API requirement list maps to the Rust host API mask. SDK template `mod.json` declares the exact logging API.
+- Swift runtime session now rejects MOD identities not in enabled ready/starting state before compiling; marks running after creation; all callbacks route through per-MOD isolation; supports explicit start/stop and bounded log polling.
+- Package.swift conditionally adds `Runtime/BeModWasmRuntime/dist/BeModWasmRuntime.xcframework` as a binary target when present, links it to BedrockModCore on iOS, and enables `BEMOD_WASM_RUNTIME_LINKED` only for iOS. This is not active until the XCFramework is generated; Cargo.lock is still absent.
+- Added `BeModReleaseUpdateCoordinator.updateMOD`: trust-store-backed signed feed, bounded artifact download, host/API/Minecraft compatibility checks, archive identity/version checks, duplicate/permission preflight, deferred anti-replay sequence commit after artifact validation, then health-gated install/activation and rollback.
+- Trust store now supports `verifyRelease(commitSequence:false)` and an internal monotonic `commitAcceptedRelease`, so a failed download/package validation does not burn the release sequence. The release coordinator commits only after artifact and package metadata checks.
+- Added `BeModGameAdapterEvidence` completeness metadata gate requiring exact executable fingerprint, text-segment/symbol/layout hashes, thread/lifetime evidence IDs, positive/negative compatibility and reversible transaction test IDs. It checks completeness/identity only; referenced artifacts still require release review.
+- .bedatapack application receipt stores adapter evidence and validates status/token/failure consistency. Coordinator checks manifest Minecraft version matches candidate build. Still no concrete game-specific resource adapter.
+
+### Still blocked / do not guess
+- Cargo.lock, dependency/license inventory, Rust/Swift compilation, XCFramework creation, actual app launch/runtime integration.
+- Full permission-bearing Host APIs, guest buffers, actual Swift host dispatcher, and device quarantine proof.
+- Concrete host/app updater + startup recovery callsite, secure Keychain anti-rollback anchoring, update UI.
+- Concrete .bedatapack adapter and actual Minecraft resource activation.
+- Original target Minecraft IPA bytes are absent from Library. The prior analysis PDF exists and reports archive SHA-256 `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`, bundle ID `com.mojang.minecraftpe`, version `1.26.71`, arm64 and executable Mach-O UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`; it does not give extracted executable SHA-256. Do not substitute IPA archive hash for executable hash or fabricate offsets/layout/thread evidence.
+
+### Validation boundary
+No compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA, signing, installation or device validation was run. Conditional build authorization remains inactive until remaining implementation blockers and source review are complete.
