@@ -87,3 +87,23 @@ Latest engineering branch head at this checkpoint: `911e5b4089b08807d81c7a1196a2
 - Final updater UI refinement: signed feed checks now compare the offered SemVer against the installed MOD or current BeMod host version; the apply action skips a MOD release that is already installed at the same or newer version. Latest branch head: `911e5b4089b08807d81c7a1196a2e09e2a7c8b01`.
 
 - Cargo.lock header now accurately identifies the file as a manually seeded lockfile with Cargo `--locked` verification pending; it no longer claims Cargo generated it. Latest branch head: `911e5b4089b08807d81c7a1196a2e09e2a7c8b01`.
+
+
+### Community MOD ecosystem, Java-like F3 Debug, and host update direction
+
+Engineering branch: `feature/bemod-foundation-integration-20261230`
+Latest engineering commit after this planning update: `f361e091534e73cd699535a383bbb4e537f4b1ae`.
+
+The user clarified that the platform must support freely adding/removing MODs later and enable community authors to create MODs, not just ship a few built-in features. The user also wants a Java Edition-like Debug screen.
+
+Created `docs/COMMUNITY_MOD_ECOSYSTEM.md` and expanded `docs/BEMOD_FOUNDATION_COMPLETION_PLAN.md` with these requirements:
+
+- Ordinary MODs remain independent signed `.bemod` packages. Add/enable/disable/update/rollback/remove without rebuilding the host IPA. Preserve per-MOD settings/data; resolve dependencies/conflicts; isolate failures; allow offline use after install.
+- Keep normal community MODs on sandboxed WASM and data-only resources. Do not permit arbitrary downloaded native Framework/dylib execution.
+- Deliver a first-class Java-like F3 experience: game/build identity, XYZ/block/chunk coordinates, rotation, dimension/world information, targeted block/entity, FPS/frame-time percentiles, memory/performance, entity/render counters, active MODs and diagnostics. Compact overlay + expanded page, configurable lines/groups/layout/scale/opacity/refresh. Each field must show real provenance/availability; never fabricate missing game values.
+- Make authoring accessible with SDK/CLI workflows (`init/build/pack/inspect/validate/test/sign/publish/doctor/docs`), templates, sample MODs, generated API references, Mock Host, capability/permission linting, dependency lockfile, compatibility checks, reproducible builds and actionable diagnostics.
+- Expand APIs in deliberate families (core, events, game read, UI/HUD, performance, render, input, mutations, resources), but advertise only capabilities with a real dispatcher and verified backing implementation. No raw Minecraft pointers/C++ objects cross into WASM.
+- Separate MOD updates from BeMod host updates. MOD updates are signed package transactions with rollback. Host updates are signed full IPA artifacts handed to SideStore/authorized installer; iOS does not permit silently replacing the running app executable from Documents. Preserve user MODs/data and run explicit migrations/recovery after host upgrade.
+- Priority sequence: verify Cargo/XCFramework; prove reversible exact-build Tick/Render contracts; implement 1.26.71.01 adapter and snapshots; live telemetry + F3; real Tick/Render MOD callbacks; renderer-connected culling; community SDK; signed host IPA update delivery.
+
+This is requirements/design work only. No Tick/Render hook or live adapter was fabricated. The existing adapter registry is a contract, not an implementation. HUD still has no live game telemetry. Culling is still a pure policy. Cargo lock and updater remain unverified. Existing build/test/CI/sign/package/install/device-validation freeze remains active.
