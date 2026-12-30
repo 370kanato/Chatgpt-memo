@@ -1339,3 +1339,17 @@ Current source head: `be2d47c33257658298cf97e1a47ff82a4d3508a3`
 - Concrete .bedatapack resource pack adapter and actual Minecraft resource activation.
 - Exact original Minecraft 1.26.71 IPA bytes. Library has the static analysis PDF only. It reports archive hash `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`, bundle ID `com.mojang.minecraftpe`, version `1.26.71`, arm64, Mach-O UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`, and 3,689 exported symbols; it does not supply the original IPA bytes or extracted executable SHA-256. IPA archive hash is not executable hash. Exact IPA upload is required to complete binary evidence and any Game Adapter.
 - No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, installation or device validation has been run. All new tests are source only. Conditional build permission remains inactive until all blockers are resolved and source review is complete.
+
+
+## 2026-12-30 follow-up: a-Shell IPA workflow and runtime import correction
+
+Implementation repo: `370kanato/Bedrock-iOS-ModLauncher`
+Branch: `feature/bemod-settings-files-optimization-20261229`
+Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d0b`
+
+- Source audit found a contradictory Rust guard: the runtime rejected every module import before reaching its intended `bemod.log` allowlist. Removed the unconditional rejection; only the explicitly negotiated `bemod.log` import now passes the name/namespace/API-mask gate, and the linker remains responsible for exact signature validation. Commit: `d9ee284b526e57d3aeb1857f7341e682f6242268`. This is source-only and not compiled/tested.
+- Added `Tools/inspect_minecraft_ipa.py`, a Python 3 read-only inspector intended for a-Shell. It streams the IPA archive SHA-256 in 1 MiB chunks, reads the app Info.plist and main executable from the ZIP, selects the arm64 Mach-O slice, and reports executable/slice hashes, UUID, __TEXT hash, load commands, and exported symbols. It does not prove private function semantics, layouts, thread safety, object lifetime, or reversible hooks.
+- Added `docs/A_SHELL_IPA_INSPECTION.md` with commands to run the inspector on-device and share only `minecraft-evidence.json`, not the large IPA.
+- Updated `docs/ENGINEERING_STATUS.md`: Wasmi source exists but only logging import is implemented; permission-bearing Host API and guest buffers, XCFramework, app runtime integration, Cargo.lock/license inventory and concrete game adapter remain incomplete.
+- No cargo, compiler, tests, build, XCFramework, signing, packaging, install or device validation was run. Conditional build authorization is still inactive.
+- The a-Shell report has not yet been produced; user must run the documented command and share only its JSON output. Concrete Minecraft Resource Adapter and game API implementation must wait for exact target binary evidence.
