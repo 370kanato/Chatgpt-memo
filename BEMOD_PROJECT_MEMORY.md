@@ -2250,3 +2250,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 08:58 JST — XAL report output bound
 - Capped XAL printable-string evidence at 80 entries per binary and reports total/truncated state; tests updated. Commits b5d5f98d3f25c54cdf05e2f6dba5ab45938ef95c and 707a2c863ecb0255f1b077e8edacd759efd2594d.
+
+
+## 2026-12-31 08:59 JST — XAL report priority
+- Report now sorts authentication-session/callback evidence ahead of generic openURL strings and retains bounded output; tests cover priority. Commits 3849f6f3ae666658123ae463e435f7e60c87b1d4, 39bea364fce2d6ff0429fbe15817fbc3355406ec, 72766c0c0cf5825e0e44de75ec4a0253cf2bf4cc.
+- Still only static triage, not callback-path proof.
