@@ -1724,3 +1724,12 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - First IPA scope is loader/runtime + built-in Mods/Settings + package management + exact-build fail-closed adapter boundary. F3, entity culling, FPS hooks, gameplay writes, and schematic features remain evidence-gated follow-on features, not fabricated release claims.
 - Immediate next work follows Phase 1: trace `pthread_create` -> platform-thread start routine -> `update/_update/onTick`; locate frame function implementations/callers; then game pointer publication and shutdown lifetime.
 - The roadmap explicitly preserves original IPA/test IPAs and requires a proven Minecraft world backup/restore path before any destructive reinstall or app replacement.
+
+
+## Parallel progress + version identity fix (2026-12-30)
+- User asked to move faster, run independent work in parallel, and fix efficiency/correctness issues as they are found. Workstreams A exact IPA evidence, B host lifecycle, C release engineering, D product surface are now tracked in `docs/IPA_RELEASE_ROADMAP_20261230.md`.
+- Found a real identity mismatch gap: the packager accepted arbitrary explicit `--minecraft-version` without comparing it to source IPA Info.plist metadata; the runtime composition also accepted a version string independent of the actual executable fingerprint. This could mislabel a binary for MOD package compatibility selection.
+- Fixed in source: packager requires explicit version to equal source `CFBundleShortVersionString` or `CFBundleVersion`; runtime composition requires the supplied version to equal the fingerprint's corresponding metadata. Added Python and Swift regression tests and wired Python unit discovery into the existing validation workflow.
+- Commits: composition `f1d1023`; packager `4a0ac56`; workflow `2fcbcf0`; Python tests `3bd3dd7`; Swift test `2e90210`; roadmap `e70e6384eb5e06d5cc225bc410be794fffa8b8fb`; audit `20b81d3ebb94ac4e8d48b836e30ba6f058bf2018`.
+- Pipeline distinction: `build-hello-mod.yml` emits framework ZIPs/packaging inputs; `one-shot-ipa-validation.yml` emits a diagnostic-only IPA; `tools/prepare_minecraft_ipa_dual.py` creates the separate unsigned Minecraft IPA from the user's clean IPA. Do not represent the workflow diagnostic artifact as the final Minecraft IPA.
+- Tests were authored but not run. No build, test, CI, Cargo, XCFramework, IPA packaging/signing/install, or device validation was performed. The freeze remains in force.
