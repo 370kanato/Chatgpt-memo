@@ -249,3 +249,12 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Routed the Mod Menu toggle through this coordinator method. Runtime stop now clears the MOD's activation selection through the coordinator's transaction-locked `deactivate` operation before setting isolation records stopped and releasing the runtime instance.
 - Engineering commits: `2be705f9c841650899d24e64d269e11b2835a2cc` (transaction coordinator), `830362e45dc3416b0dcad5a066a4e90c09b61683` (runtime stop), `1eeb72540d38ac35bac5801031e9bd26a67df9ba` (Mod Menu callback), and `af42a365e4e845ca37e9157ae3bea848281fab35` (explicit installed-package guard).
 - These are source-only concurrency/state fixes. No build, compile, test, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was run.
+
+
+### Atomic startup package/activation snapshot and incoming-import lock order (2026-12-30)
+
+- Follow-up to startup reconciliation found that importing Files-dropped `Incoming` archives after activation reconciliation would defer newly imported packages until a later launch. Simply holding the transaction lock while importing was not safe because Incoming import itself enters the transaction coordinator and uses a separate import lock.
+- Startup now imports Incoming archives before entering the package transaction, then calls `reconcileActivationAndLoadPackages(...)` to read installed packages and reconcile activation atomically under the same transaction lock and filesystem lock. This preserves immediate startup activation for permission-free Incoming packages while avoiding stale activation and lock-order inversion.
+- Added `installedPackagesWithoutIncomingImport()` as the canonical non-importing package snapshot for transaction-locked callers.
+- Engineering commits: `a12eeda7f021dc3c4ac72dd19586539eb48e76ba` (store snapshot API), `7231530b7b5acee817d8e266daa0e89a44a30168` (startup import ordering), `0e44b805ae3761dcff1db03c52b0a29d4bd23918` (atomic coordinator snapshot), and `567f82086ac31105cef0cfa7a2aaf9887e574683` (runtime coordinator integration).
+- Source review only. No tests, compilation, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was run.
