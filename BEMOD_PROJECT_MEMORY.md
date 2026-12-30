@@ -1923,3 +1923,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - No tests, Python syntax checks, Swift compile, build, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation was run.
 - Phase 4 remains open. Exact-build pthread start routine, Tick/Render implementation/callers, game pointer publication, and engine callback thread/lifetime are still unproven. No game adapter is enabled. Framework load/signature/SideStore/device behavior remain unverified.
 - No final Minecraft IPA exists. The user's build/test freeze remains in force until Phase 4 exit criteria are actually met.
+
+
+### Lifecycle test follow-up
+- Added a second test proving cross-thread `deactivate()` returns `false` promptly during adapter activation instead of blocking. Host suspension retries adapter teardown asynchronously after the active transition ends.
+- Updated the adapter protocol comment to prohibit lifecycle methods synchronously waiting for work that reenters registry lifecycle APIs.
+- Commits: `673af07e66d3add396325a1d566661ee5a578695`, `acda1db36a111925f531cf6ac4d0957e3c678900`. Tests not run.
