@@ -2135,3 +2135,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 08:37 JST — recovery API contract fix
 - Static audit found recoverIfNeeded declared permissionStore optional but dereferenced it unconditionally during stale-grant reconciliation. Changed it to a required non-optional ModPermissionStore; inspected production/test call sites pass the store. Commit 9762290170c51b5e4ce3149c5d8e71682234bf1d.
 - This is source-only; no compile/test. Full call-site/compiler validation still required after Phase 4 exit.
+
+
+## 2026-12-31 08:45 JST — fingerprint tamper tests
+- Added parallel Python and Swift vectors: modifying an LC_SEGMENT_64 load-command field changes the canonical digest; duplicate LC_CODE_SIGNATURE commands are rejected. Commits 1934ee3ee90023df35521a6651f659116233b82d and a583383a197c75429169f94cf8d9edfb3aa376f0.
+- Required permission store in recoverIfNeeded; commit 9762290170c51b5e4ce3149c5d8e71682234bf1d.
+- No tests run. Actual SideStore signed binary comparison still blocks fingerprint release confidence; XAL callback/coexistence still unproven.
