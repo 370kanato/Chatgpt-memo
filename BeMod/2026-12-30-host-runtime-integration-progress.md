@@ -229,3 +229,11 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Changed startup reconciliation to call the package-store overload of `InstallableModPackageUpdateCoordinator.reconcileActivation`, which re-reads the canonical installed-package references while holding the same transaction lock used by install/remove. The subsequent package scan is used only to resolve and start selected package identities.
 - Engineering commit: `ae3c591f49a77930ebd076e4e3efac639f2039ad` (`Sources/BedrockModCore/BeModInstallableWasmRuntimeCoordinator.swift`).
 - This was a source-level concurrency correction. No test, compile, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation was run.
+
+
+### Cross-instance activation-store write serialization (2026-12-30)
+
+- Found another concurrency hazard: each `InstallableModPackageActivationStore` instance had its own `NSLock`, while the UI, runtime coordinator, and update coordinator can construct separate instances that write the same activation file. Concurrent read/modify/write operations could overwrite one another.
+- Changed activation-store synchronization to a process-wide lock shared by all instances. Added a concurrent regression test that creates separate store instances and verifies all 24 independent enablement writes remain persisted; test helper uses a synchronized error collector.
+- Engineering commits: `91b16df13d85d78085684967a1dc1d839a8be403` (process-wide lock), `191d6cbe5602289d6269eeb8d2a9655152f217d0` (concurrency test), and `d2c5cf65e24a719c9d8c08d969cd6cbadcd3d1ff` (test concurrency-safe error collector).
+- The regression test is committed but not run. No build, compilation, tests, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed.
