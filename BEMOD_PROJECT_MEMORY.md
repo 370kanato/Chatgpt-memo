@@ -1865,3 +1865,13 @@ Provenance: the findings above are from the user's supplied Manus report and are
 - Latest source branch tip before roadmap/memo updates: `0c46a2a2a573cb3dd5576f6936129b5d1e4f1064`.
 - No Swift/Python tests, builds, CI, Cargo, XCFramework generation, IPA packaging/signing, installation, or device validation was run during this parallel source-only work.
 - Next: continue release dependency/load graph and lifecycle callback-quiescence audit; verify the new activation lock order; continue bounded binary evidence; separately design the Paper/Floodgate SVC bridge feasibility spike for after the freeze.
+
+
+## 2026-12-31 parallel source-only session closeout
+- Current source branch tip: `12d3c484cefcb80f5e9a4d62bc9e086fc4b353ef`.
+- Package startup race fixed: shared recursive activation transaction now covers activation reconciliation through session creation; direct start/stop and menu revoke/remove share it. Incoming archive import stays outside to preserve lock ordering. Added concurrency test; not run.
+- Delayed ModMenu callbacks now resolve the current runtime composition through a lock-protected reference instead of capturing an early nil. Revoke/removal serialize teardown and durable state changes; revocation is persisted before guest teardown. Remaining caveat: cross-thread synchronous adapter lifecycle reentry is not yet proven impossible.
+- Minecraft version compatibility now canonicalizes to `CFBundleShortVersionString` (1.26.71) after validating the supplied value against the exact executable fingerprint (short/build versions, UUID, SHA-256). Updated workflow example, docs and SDK templates; added test; not run.
+- IPA packager now writes/validates a temporary archive and atomically publishes using a no-overwrite hard link. Added tests; not run. Packaging-input provenance now hashes the packager script as well as framework ZIPs.
+- Voice-chat architecture research: stock Simple Voice Chat does not officially support Bedrock/custom clients. Its public API does expose AudioSender for players without the client mod and PlayerAudioListener for a player's incoming Opus packets; Geyser/Floodgate exposes Bedrock player UUID identification. Preferred candidate is a BeMod companion Java server plugin that bridges Geyser/Floodgate player to SVC via public API and communicates with native iOS client over a separate authenticated transport. Not validated; requires server plugin and separate endpoint. Does not block first IPA.
+- No build/compile/test/CI/Cargo/XCFramework/IPA packaging/sign/install/device validation occurred. Phase 4 remains open; no final Minecraft IPA exists.
