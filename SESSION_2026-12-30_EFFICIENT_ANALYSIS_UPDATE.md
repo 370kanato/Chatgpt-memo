@@ -1,24 +1,41 @@
 # BeMod Efficient Analysis Update — 2026-12-30
 
 ## New finding from uploaded one-shot report
-The uploaded `BeMod_IPA_OneShot_Report.zip` contains lifecycle pair-load/store disassembly strings where stack-frame base register 31 is rendered as `xzr`, e.g. `stp x20, x19, [xzr, #48]`. This conflicts with the current repository version of `disassemble_minecraft_lifecycle.py`, whose pair load/store decoder passes `sp=True` when formatting the base register. The most likely explanation is a stale analyzer script already present in a-Shell: the one-shot runner only downloaded dependencies when missing, so an old local copy could survive even after the repository tool was corrected.
 
-## Corrective change
-Updated `Tools/run_ipa_one_shot_report.py` on branch `feature/bemod-settings-files-optimization-20261229`:
-- Always refresh all four analyzer dependencies from the branch before running.
-- Download each dependency to a temporary sibling file, then atomically replace the local copy.
-- Reject empty, oversized, or unexpected-content downloads.
-- Record each analyzer dependency's SHA-256, byte count and source URL in `report.json`.
-- Include dependency SHA-256 values in `README_REPORT.md`.
+The refreshed report is now attached and inspected. All four analyzer runs completed with status `ok`. The report records fresh dependency metadata (source URL, byte count, SHA-256) for all four tools:
 
-Commit: `65d6ea1c8d676aded7776cc0027dfe61883f14b5`.
+- `disassemble_minecraft_lifecycle.py`: `e4b5e7fb52c456d1ebe3fa6c823d22a5a577a42f8ccbef3c580272a525cc23db` (10,655 bytes)
+- `inspect_minecraft_ipa.py`: `1a1bd16a75fc3a49f47671bd1cf2b178a1aa5ff1a95257df973a97fbeb8bbeee` (36,310 bytes)
+- `resolve_macho_chained_slot.py`: `a43e76f5ed3d4f5f0f7a31751aad003e855cad3ea59dd89207721c78d7f534b9` (12,952 bytes)
+- `find_macho_arm64_bl_xrefs.py`: `38316e127c4e9ff1bb4cb6f62f06aee8e81878c78786f4667a613ac842e2e5a0` (4,715 bytes)
 
-## Efficient next pass
-1. Re-run the refreshed one-shot runner once and inspect whether stack pair instructions now show `sp`; compare dependency hashes against repository source.
-2. Use the corrected lifecycle listing as input to a focused static pass around `startApp`'s indirect callable invocation at `0x10001e468`; track register definitions, stack temporary, moves and the eventual owner field without guessing.
-3. Trace all code references to chained-fixup slot `0x111996960`, including ADRP/ADD/LDR, register copies and indirect call instructions. The slot binding alone is not a callsite.
-4. Correct the earlier GOT scanner's false positive using instruction-level register liveness rather than a narrow destination-write recognizer.
-5. Update `ENGINEERING_STATUS.md` and this memo after evidence changes.
+Pair load/store stack operands now render with `sp` (e.g. `ldp x29, x30, [sp, #64]`), not `xzr`. This resolves the earlier stale-decoder display discrepancy for this run. It does not validate every decoder instruction class; several instructions remain emitted as `.word`, and shifted-register LDR/STR formatting omits details.
+
+## Corrected function-boundary interpretation
+
+The lifecycle analyzer groups instructions from an Objective-C method start until the next higher Objective-C method implementation. That is only a listing range, not proof that all enclosed instructions belong to that method.
+
+- `startApp` begins at `0x10001e374`; its visible control flow reaches `ret` at `0x10001e40c`.
+- A distinct prologue begins at `0x10001e410` (`sub sp, sp, #80`, followed by saved-register stores). The subsequent indirect call at `0x10001e468` belongs to this separate function region, not to `startApp`.
+- Therefore, previous references to `0x10001e468` as the `startApp` indirect call are withdrawn. The function identity and exact C++ callable semantics of the second region remain unresolved.
+- The indirect call within the visible `startApp` body is at `0x10001e3fc`: it loads a field from `self` using an offset-table lookup, dereferences two pointers (second at offset 248), then executes `blr x8`. This establishes an indirect virtual-style call pattern, not the target method's identity or safe hook semantics.
+
+## Chained fixup and direct-call limits
+
+The chained slot at VA `0x111996960` is bound to `_dispatch_async` in `/usr/lib/libSystem.B.dylib`, import ordinal 1323. This proves only the slot's import binding. It does not prove a caller or execution path.
+
+The direct BL scan for target VA `0x10fbc1418` found zero direct BL references in `__TEXT,__text`. It does not cover BLR/BR, tail branches, data pointers, veneers, or other sections. No dispatch callsite is established.
+
+The known false GOT candidate at `0x105bb78b0` remains rejected: x8 is overwritten by the instruction at `0x105bb78b4` before the reported later LDR.
+
+## Next focused static work
+
+1. Treat `0x10001e374–0x10001e40c` as the `startApp` body for the next pass; separately identify the function beginning at `0x10001e410` before analyzing its indirect call at `0x10001e468`.
+2. Add/verify explicit function-boundary evidence rather than using the next Objective-C method as a function end. Validate ARM64 decoder coverage for pair operations, register-31 SP semantics, and shifted-register addressing; preserve unknown encodings as raw words.
+3. Trace the `startApp` call at `0x10001e3fc` with its actual object/offset provenance. Do not equate it with the unrelated chained slot at `0x111996960`.
+4. Continue a register-liveness-aware search for actual code references to the chained slot; do not treat the import binding as a callsite.
+5. Update the engineering status after the function-boundary and decoder work produces stronger evidence.
 
 ## Safety / validation gate
-This is source-only tooling maintenance. No build, compile, test, CI, signing, IPA packaging, install or device validation was performed. The prior build/test freeze remains in force. No safe gameplay hook or API is established.
+
+This was read-only static inspection of the uploaded IPA report. No build, compile, test, CI, signing, IPA packaging, install or device validation was performed. The prior build/test freeze remains in force. No safe Minecraft gameplay hook or API is established.
