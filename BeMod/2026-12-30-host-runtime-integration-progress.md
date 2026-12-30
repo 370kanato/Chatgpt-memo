@@ -2,7 +2,7 @@
 
 Engineering repository: `370kanato/Bedrock-iOS-ModLauncher`
 Branch: `feature/bemod-foundation-integration-20261230`
-Current head at checkpoint: `9f7d535dac1f8dd6d597ee42b17738be037a9182`
+Current head at checkpoint: `ce7d3b6dd3066350d524839dbebfad669079a859`
 
 ## User's non-negotiable objective
 Deliver an iPhone Minecraft Bedrock MOD loader where people can install/manage MODs from the built-in Mod Menu and have supported MODs execute inside the game. Do not drift into analysis reports as the end goal. Complete the reusable foundation first, then correct exact-build adapters through evidence-driven iteration.
@@ -13,7 +13,7 @@ Deliver an iPhone Minecraft Bedrock MOD loader where people can install/manage M
 - `BeModWasmRuntimeBridgeFactory.swift`: selects native ABI v2 bridge only when linked; otherwise reports unavailable rather than returning a fake success.
 - `ModMenuOverlay.swift`: Bootstrap-installed overlay now triggers enabled WASM package startup after package recovery and when foregrounded; stops live sessions on background; exposes runtime status to Settings; stops active packages before permission revocation, removal, or disable.
 - `ModMenuView.swift` / `ModMenuPresentation.swift`: package next-launch enable/disable control and Settings runtime availability status.
-- `BeModHostGameFingerprintProvider.swift`: obtains exact running Minecraft bundle identity, Mach-O architectures/arm64 UUIDs, and streaming SHA-256. Executable inspection is off the main thread.
+- `BeModHostGameFingerprintProvider.swift`: obtains exact running Minecraft bundle identity, Mach-O architectures/arm64 UUIDs, and streaming SHA-256. Executable inspection is off the main thread; the fingerprint is now required by the composition root.
 - `BeModGameAdapterRegistry.swift`: defines exact-build evidence-verified adapter registration, safe callback contract, Tick/Render callback surfaces, and copied read-only player/world/entity snapshots using generation-checked opaque handles. Registry exposes no capability unless a verifier-approved adapter is registered and activated.
 - `BeModWasmHostAPIRegistry.swift`: central per-API permission metadata. Current admitted API is only `bemod.logging@1.0.0`, which is permission-free.
 - `Bootstrap.c` / `BIModAPI.h`: native Bootstrap's `get_game_version` now returns only the explicit `BeModMinecraftVersion` Info.plist key; absent/invalid value returns NULL.
