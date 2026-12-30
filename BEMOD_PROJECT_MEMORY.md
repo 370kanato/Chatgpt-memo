@@ -1975,3 +1975,10 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Bootstrap startup loading, recovery marker, main-queue load, dispatcher generation invalidation/coalescing/serial drain, Mods package actions and Settings capability reporting reviewed at source level.
 - Exact Minecraft Tick/Render/thread/pointer evidence remains incomplete. Default adapter verifier is deny-all; game APIs stay disabled. WASM-only package path remains the first-IPA target.
 - Phase 4 remains OPEN pending final cross-file audit and written exit decision. Build/test/CI/Cargo/XCFramework/IPA/sign/install/device validation freeze unchanged. No final Minecraft IPA exists.
+
+
+## 2026-12-31 adapter-lock and app-identity audit continuation
+- Found that `withActiveAdapter` read adapter-owned `capabilities` while holding the registry state lock. Moved it under an in-flight lease and adapter-operation marker after unlocking. Added cross-thread regression coverage. Implementation commit `b6c7a76a1ef29752eb80dd9c2a62fd69bedfc135`; test commit `6d4da4c16510fce49587561197474ba16cc6d812`. Not run.
+- Static auth research: Apple says bundle ID uniquely identifies one app; Microsoft MSAL's default iOS redirect URI is `msauth.<Bundle_ID>://auth`; HyniSign explicitly warns changing Minecraft's bundle ID breaks Microsoft's OAuth redirect scheme. Do not change bundle ID by editing Info.plist alone.
+- P0 remains open: current output shares `com.mojang.minecraftpe` and cannot be side-loaded alongside the original. Do not install over or remove original Minecraft. Need exact original IPA URL schemes/entitlements from `Tools/summarize_ipa_identity.py` and a verified auth compatibility path before selecting a distinct app identity.
+- Phase 4 remains open; Phase 5 frozen; no tests/build/CI/Cargo/XCFramework/IPA/sign/install/device validation. No final IPA exists.
