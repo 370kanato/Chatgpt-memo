@@ -61,3 +61,11 @@ The current branch's exact HEAD and per-file commit history must be refreshed fr
 - 2026-12-30 — Updated the dated runtime integration progress memo (memo commit \`36fb5ec237fd7877f2c7ea321a2929ab510dbde7\`).
 
 - 2026-12-30 — Made the direct ARM64 caller tracer usable when a-Shell lacks Capstone: optional import plus bounded project-decoder fallback, with raw bytes preserved and register annotations explicitly marked unavailable (engineering commit `51d9658abe6350e65682123839561a4755800a36`; progress memo commit `abe8f4be529f2346856d2efb033a9bde8e2086cf`). User's initial run failed at missing `capstone`; the zero-byte JSON is not evidence. Updated script still needs to be downloaded and run on the exact IPA.
+
+
+## a-Shell tracer import correction (2026-12-30)
+
+- Follow-up review found the previous optional-Capstone change had accidentally left an unconditional Capstone import above the guarded import. This explains why the user's second run still raised `ModuleNotFoundError`; the earlier note overstated the fix as complete.
+- Removed the stale unconditional import. The remaining guarded import sets `Cs = None` when Capstone is unavailable, and the caller tracer uses the project's `decode(word, pc)` fallback while retaining raw instruction bytes and marking register annotations unavailable.
+- Corrective engineering commit: `32dc5af844b61d5e6d11df9e86052789d92d2a9f`.
+- User should re-download the script and rerun the exact command. The previous zero-byte JSON is invalid; no IPA analysis has yet been produced. No test, build, Cargo, XCFramework, packaging, or device validation was run.
