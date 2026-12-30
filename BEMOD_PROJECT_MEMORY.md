@@ -2058,3 +2058,12 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Fixed the native activation callback type to remain `@Sendable` end-to-end through ModMenuOverlay: `4902b7974d22a4f69264e68ad7604dffc4d8eb18`.
 - XAL: Microsoft XAL examples and a public Bedrock auth implementation corroborate `ms-xal-000000004c17c01a://auth` for Minecraft iOS. This does not prove the exact build's callback delivery path. Apple's duplicate custom-scheme routing warning means separate Bundle ID with the same XAL scheme is not a safe coexistence plan. No app identity changes/install attempts.
 - Phase 4 remains OPEN; Phase 5 freeze remains. No build/test/CI/Cargo/XCFramework/IPA packaging/sign/install/device validation. Preserve original Minecraft app/worlds; no final IPA.
+
+
+## 2026-12-31 package recovery and lifecycle follow-up
+- Moved startup package update-journal recovery to a utility task; WASM runtime startup waits for successful recovery and foreground state.
+- Mod Menu package scan/import, activation, and removal callbacks are withheld while recovery is pending or failed. Permission revocation remains available. Opening the menu retries recovery; reopen after success to refresh controls.
+- Added startup permission-grant reconciliation: after journal recovery, compare stored grants against the permissions requested by installed package manifests and prune unrequested grants. This closes the narrow crash window between consent persistence and transaction-journal creation. Added `testStartupRecoveryPrunesStalePermissionGrantsNotRequestedByInstalledPackages`; not run.
+- Coalesced duplicate app suspension notifications and ignore stale completion callbacks with a generation token.
+- Commits include `e0eed2cb23838ede5bbf57414e2eeaa745deaeb7`, `b90c9e5e1c44cc9c3dcb224b83f7d9057424846c`, `590cab6b1de8c0af6ba51dadffda71741ea3260e`, `44976a86d3ffa6b840f92c1da8b74e6631ca9791`, `73b6d05ef472c2132c1ca1293b095bc56a65c574`, `c3cceb01138b2c6263dc57e5425564ef7ca19cb6`, `52712d5c698f90088865fb7090a0b5f436b845c8`, `80d0172c694bd21a54ece50bb441e50665447cfe`, `81451181a78613b18021a1512ed8ae1bfb6b1cd4`.
+- Remaining: actual SideStore signed-binary fingerprint comparison, XAL callback/coexistence proof, complete package coordinator revoke integration test, compiler/test execution after Phase 4 exit, and failure injection for journal rollback/permission-store errors. Phase 4 remains OPEN and Phase 5 frozen.
