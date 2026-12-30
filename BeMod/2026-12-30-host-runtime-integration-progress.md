@@ -203,3 +203,13 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Engineering commit: `5e6b5dcff4fcf85c6705c2dabafa1e5cd3bc5f0d`.
 - This is source-only review and correction. No build, compile, test, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed, in accordance with the user's build freeze.
 - No additional user upload is required for this correction. Continue reviewing the remaining import, consent, community-store, and ABI paths from GitHub. Request only a specific small analysis artifact later if a source decision truly depends on evidence that is not present in GitHub.
+
+
+## Follow-up: community-store download hardening (2026-12-30)
+
+- Re-reviewed the signed catalogue download path and confirmed a destructive destination-handling flaw: the client removed an existing destination before moving the verified archive. If a caller accidentally supplied a directory, this could recursively delete that directory; if the subsequent move failed, an existing file could also be lost.
+- Changed the client to reject any pre-existing destination without modifying it. Added a dedicated destinationAlreadyExists error and unconditional cleanup of URLSession's temporary download file on validation and failure paths (successful move leaves the cleanup path absent).
+- Engineering commit: 320fd73a05a9fadb8b75211f5b906b2601eb80d1 (Sources/BedrockModCore/BeModCommunityStoreClient.swift).
+- Source review also confirmed the Store caller persists per-channel catalogue sequence only after checking the signed catalogue's channel, and returns the downloaded package to the existing package-inspection/consent flow. Store endpoint and pinned signing keys remain unconfigured in the current host IPA.
+- ABI review found Swift declarations and C header signatures consistent with Rust size_t/pointer-width usage for the current 64-bit iOS target. Event capability mask bit 4 is present in the C header from the earlier correction.
+- No tests, compilation, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation were run. The source-first build freeze remains active.
