@@ -1368,3 +1368,13 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Last retry still produced an empty JSON; the attempted `minecraft-inspection-error.txt` was not present, and the follow-up JSON parse failed at byte 0. Root cause is not yet established. Next step: refresh the script with a cache-busting URL, verify its contents, then run the Python command alone without shell redirection/compound chaining so any exception is visible directly. Only after successful completion inspect the JSON.
 - User explicitly asked that project notes be kept updated continuously. Continue updating this GitHub memo after meaningful work.
 - No Cargo, compiler, tests, build, XCFramework, signing, packaging, installation or device validation has been run. Conditional build authorization remains inactive until all known blockers are genuinely resolved.
+
+
+## 2026-12-30 IPA inspector bug fix
+
+- User refreshed the inspector from immutable commit `a230aa4c7babca8b726c4c3b615704e662798dae`; a-Shell confirmed `import mmap` and the mmap call are present.
+- Running the refreshed script exposed a deterministic Python unpacking error: `too many values to unpack (expected 7)`.
+- Root cause found by source inspection: the 64-bit Mach-O header format `<IiiIIIII` contains 8 fields (including the reserved field), but `parse_macho()` assigned the result to only 7 variables.
+- Fixed by receiving the eighth field as `_reserved`. Source-only commit: `56de359db7c11b38e0b633fa30dbd50f22fe03e4` on `feature/bemod-settings-files-optimization-20261229`.
+- This correction has not yet been executed on-device. Next step: download the script from commit `56de359db7c11b38e0b633fa30dbd50f22fe03e4` and rerun the same IPA inspection command. Do not interpret the IPA until a valid report is produced.
+- No build, tests, signing, packaging, install, or device validation of the BeMod app was performed; build authorization remains gated on resolving all project blockers.
