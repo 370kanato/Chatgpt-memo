@@ -68,3 +68,18 @@ The exact-build evidence ledger still does not prove a safe Tick/Render hook, ga
 ### Freeze status
 
 No Cargo command, build, compiler, tests, CI, XCFramework generation, IPA packaging/signing, installation, or device validation was run. The manual workflow was added but not dispatched. Static source review only.
+
+
+### One-tap signed MOD update and HUD mounting follow-up
+
+Latest engineering branch head at this checkpoint: `296d7e5ccbd7f75329e8acd06bcd3e0e02a2cd6b`.
+
+- ModMenu Settings now exposes both signed-feed checking and a one-tap `Download and install signed MOD update` action.
+- The action only applies signed `.bemod` artifacts with component IDs in the `mod.<id>` namespace. Host IPA releases are explicitly identified and must be installed via SideStore/another authorized installer.
+- The packager now requires `--bemod-version` and `--bemod-api-version` when update feed configuration is supplied, then embeds those values alongside the HTTPS feed URL and pinned Ed25519 public keys.
+- The apply action verifies feed signature, channel, host/API/Minecraft compatibility, artifact hash/size, package target and manifest, and current durable permission grants. It does not silently grant new permissions; new permission requests fail closed until a consent UI is implemented.
+- It stops the currently running target MOD without clearing its saved package selection, runs the journaled install/activation transaction, starts the candidate runtime, and requires that MOD to be active as part of the health proof. Anti-replay sequence is committed only during the final release-trust health check, after candidate checks.
+- On health failure the update coordinator restores the prior activation set. The overlay stops any candidate session and attempts to restart the restored package. If the process dies mid-update, startup recovery restores the previous installed version when available, or disables the candidate when no previous version existed.
+- HUD Settings toggle now mounts/unmounts the transparent SwiftUI HUD as a child of the Minecraft host view controller. It shows only supplied telemetry; default state reports waiting for a verified adapter. It is not yet fed by live Minecraft data.
+- Corrected SDK runtime README and packaged CLI README from ABI v2 to ABI v3; corrected stale runtime capability descriptions.
+- No Cargo build, compile, test, CI, XCFramework generation, IPA packaging/signing, installation, or device validation was run. The Cargo.lock seed remains unverified by Cargo; the manual XCFramework workflow remains undispatched.
