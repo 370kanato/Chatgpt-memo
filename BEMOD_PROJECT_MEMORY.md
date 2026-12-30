@@ -1960,3 +1960,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - `BeModHostGameFingerprintProvider` currently hashes the entire running executable. No game adapter is registered and the default evidence verifier denies all adapters, so Tick/Render/game APIs remain unavailable.
 - Before enabling game APIs, implement a signature-independent identity binding the original source executable hash and UUID/version to the exact BeMod patch transformation. Never weaken to version-only matching.
 - This is a Phase 1/2 blocker for game API support, not WASM-only MOD execution.
+
+
+### Same-bundle-ID install warnings
+- The workflow packaging README and packager output now explicitly warn that the output retains `com.mojang.minecraftpe`, cannot coexist with the original, and must not be installed while the original-preservation requirement remains. The packager distinguishes source IPA immutability from install identity.
+- Commits: `280b5a5bc2fc22c6839693600c9bbe3fb676caed`, `9e5691b7d458da9ce1a3223dc70c1971dc700a82`.
