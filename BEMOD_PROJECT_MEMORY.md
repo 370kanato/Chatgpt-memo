@@ -1511,3 +1511,10 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Exact result: `raw_pointer_words_decoded`, 779,585 pointer words, 43,014 binds, 736,571 rebases, no unsupported segments, no errors. Interpretation remains raw fields only; no callable API is established.
 - Added Objective-C aligned pointer-slot evidence collection to `Tools/inspect_minecraft_ipa.py`, source commit `20a7ed08df7579f8fe0c878d777558d21f71f167` (blob `e873179d89bd64a763aa16ce492d44f6c62c652d`). It collects bounded raw pointer words by Objective-C section, not resolved addresses or API claims.
 - Next user-side step is to run the new inspector and share per-section counts plus selected samples. No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation were performed; freeze gates remain open.
+
+## 2026-12-30 — Objective-C pointer evidence and class metadata extractor
+
+- User supplied results from the `20a7ed08...` inspector: 779,585 chain words (43,014 binds, 736,571 rebases), zero errors; ObjC slot counts: classlist 174, catlist 10, protolist 24, objc_const 4,546, selrefs 2,946, classrefs 279, superrefs 143, objc_data 1,392.
+- Added bounded classlist → class_t → class_ro_t name extraction in `Tools/inspect_minecraft_ipa.py`. Observed classlist rebase targets numerically align with the `__DATA,__objc_data` VM address range, so targets are treated as absolute VM addresses and mapped through file-backed segment ranges. Initial draft's extra image-base addition was corrected before user validation.
+- Source commit `5343451e8abe19867f257d728c09a32874e46916` (blob `1d76d2a95b32fc6d8fd284607b7333e2b110111c`) has not yet been run against the IPA. Need inspect resulting class names/errors before proceeding to method-list parsing.
+- No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation were performed.
