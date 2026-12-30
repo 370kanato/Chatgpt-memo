@@ -39,3 +39,25 @@ The known false GOT candidate at `0x105bb78b0` remains rejected: x8 is overwritt
 ## Safety / validation gate
 
 This was read-only static inspection of the uploaded IPA report. No build, compile, test, CI, signing, IPA packaging, install or device validation was performed. The prior build/test freeze remains in force. No safe Minecraft gameplay hook or API is established.
+
+
+## Follow-up work after the refreshed report was attached
+
+The attached report `BeMod_IPA_OneShot_Report(1).zip` was inspected directly. It confirms all four analyzer dependencies were refreshed with recorded SHA-256 values and all four runs returned `ok`. The IPA inspection also lists Mach-O load command `0x26` (`LC_FUNCTION_STARTS`, command size 16), which provides a stronger route to native function boundaries than the old next-Objective-C-method heuristic.
+
+### Important boundary correction
+- `startApp` at `0x10001e374` ends with `ret` at `0x10001e40c`.
+- A new prologue starts at `0x10001e410`; the call at `0x10001e468` is in this separate function region, not in `startApp`.
+- `startApp` itself contains an indirect call at `0x10001e3fc` after loading an object from `self` using an ivar-offset table and dereferencing a vtable-like pointer at byte offset 248. This does not identify the target method or establish a safe hook.
+
+### Tooling changes committed
+Updated `Tools/disassemble_minecraft_lifecycle.py` to parse `LC_FUNCTION_STARTS` ULEB128 deltas relative to the `__TEXT` VM address, use the next native function start as the disassembly boundary, and report exact method/function-start matches and containing/next function addresses. ULEB128 parsing now rejects overlong/truncated values and unaligned starts. Added MOVZ/MOVN/MOVK decoding.
+
+- `03e658c0c761280c8149c960ee6829bbacd1b649`: function-start boundary support.
+- `8fbc9ccbb14e5533f9c2922bc7b0258182a6bf80`: parser hardening and exact-start metadata.
+- Updated `docs/ENGINEERING_STATUS.md` in commit `78b9e1088cdb0c07fe69274a33e3f60c8f8067e5`.
+
+### What remains
+The updated lifecycle analyzer has not yet been run against the IPA. The next evidence needed is one refreshed one-shot report using the current runner, which downloads the latest dependencies before execution. Then inspect whether `startApp` and the separate `0x10001e410` function each exactly match an `LC_FUNCTION_STARTS` entry and capture the correct function boundaries. Continue code/data reference tracing for the `_dispatch_async` slot with register liveness; import binding alone is not a callsite.
+
+No build, compile, tests, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed. Build/test freeze remains active.
