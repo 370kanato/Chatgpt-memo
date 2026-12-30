@@ -60,3 +60,12 @@ Evidence format required: instruction VA + raw word, register reaching definitio
 Current limitation: the latest report provides lifecycle windows and ivar cross-references but not the IPA binary or complete cross-reference/call-graph data. The IPA is on the user's iPhone; assistant-side progress can continue on existing evidence and source/docs, but cannot honestly claim new binary callsite resolution until a fresh report with the necessary windows is supplied.
 
 Build/test/sign/package/install/device-validation freeze remains active. Continue static analysis and design only. Safety constraints remain: no raw C++/STL/vtable/unowned callback to WASM; invalidate game pointers on shutdown/restart; fail closed unless exact IPA fingerprint and lifecycle state match.
+
+
+## Analyzer source audit and pinned dependency revision (2026-12-30)
+
+Reviewed the current source of the lifecycle disassembler, IPA inspector/Objective-C ivar decoder, chained-fixup resolver, direct-BL scanner, and one-shot report orchestrator. The lifecycle disassembler source is intact and complete; the earlier concern about a truncated file was not borne out. The ivar decoder's record parsing is consistent with the standard 32-byte minimum `ivar_t` layout and its offset storage resolution is explicitly mapped through file-backed segments. This validates the parser approach, not every possible Mach-O encoding or runtime behavior.
+
+Found and fixed a reproducibility/supply-chain weakness: the one-shot report previously fetched executable analyzer dependencies from a mutable branch URL and ran them without comparing the downloaded bytes to an expected digest. It now fetches the dependencies from immutable reviewed commit `145e0a7b47a96a853c49bc8416989b6bd11fcafe`. The update is in `Bedrock-iOS-ModLauncher` commit `e7674a9cf86ac8e3b261b152991dbc4deefcb731`.
+
+This pins the source revision, but does not itself prove analyzer correctness or provide new IPA findings. No analyzer was run and no IPA was processed in this pass. Full register dataflow, indirect-call provenance, CFG, C++ ABI, ownership, and thread/lifetime contracts remain unresolved. Build/test/CI/compile/sign/package/install/device-validation freeze remains active.
