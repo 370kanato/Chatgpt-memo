@@ -1402,3 +1402,16 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Inspector limitations remain explicit: exported names do not prove semantics or callable signatures; no private-symbol recovery, object layout, thread/lifetime, or rollback-safety proof; fingerprint match alone must never enable hooks.
 - Next evidence step: inspect the compact mach_o metadata (UUID, __TEXT hash, load-command summary, exported symbol count) and compare it to the prior report. Avoid printing the full ~590 KiB symbol list. Then classify exports and investigate only candidate API surfaces with evidence; do not infer callable APIs from names alone.
 - This was read-only binary inspection, not a BeMod build, test, CI run, package/sign/install, or device validation. Conditional build authorization remains inactive while engineering blockers remain.
+
+
+## 2026-12-30 Mach-O identity and export-count cross-check
+
+- User supplied the compact Mach-O summary from the successful local IPA report.
+- Verified: arm64 cputype `0x100000c`, cpusubtype 0, MH_EXECUTE filetype 2, flags `0xa18085`.
+- Mach-O UUID: `2420A368-8C38-342D-BB29-73DDDF3B0D73`.
+- __TEXT segment SHA-256: `6e39ea75cd706de32b6ef0975a4303e7c989db4238ad16885e7fa0c2ab081e33`.
+- Exported symbol count: 3,689.
+- These UUID and export-count values agree with the prior feasibility report. The IPA hash also agrees (recorded in the immediately preceding checkpoint). The __TEXT hash is now independently recorded from the user's local inspection.
+- Load-command inventory includes segment commands (`0x19`), symbol table (`0x2`), dylib loads (`0xc`), UUID (`0x1b`), build/version commands and other standard Mach-O metadata. The current inspector output reports command IDs/sizes, not the full dependency names or segment details.
+- Next: classify the 3,689 exported names by likely game-domain terms and inspect a small, bounded candidate list. Treat all names as hypotheses only; no callable signature, object layout, thread/lifetime, or safe hook is established. Do not enable hooks from fingerprints or names.
+- Still no BeMod app build/test/CI, XCFramework generation, IPA packaging/signing/install or device validation. Conditional build authorization remains inactive until blockers are resolved.
