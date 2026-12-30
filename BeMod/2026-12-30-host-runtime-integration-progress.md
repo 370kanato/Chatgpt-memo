@@ -159,3 +159,14 @@ Important boundaries remain:
 - The signed Store and host IPA update flows are source-integrated but require actual catalogue/feed URLs and Ed25519 public keys embedded into a new host IPA. Host IPA installation remains a user action through SideStore.
 
 No Cargo command, compiler/build, tests, CI, XCFramework generation, IPA packaging/signing, installation or device validation was performed. The user's existing build/test/CI/package/install/device-validation freeze remains active.
+
+
+### Snapshot-only MOD delivery correction (2026-12-30)
+
+Engineering branch: `feature/bemod-foundation-integration-20261230`
+
+- Static review found a capability-separation bug in `BeModGameEventDispatcher.drain`: snapshot updates were sent only while iterating `gameEventMODIDs`. A MOD declaring `bemod.game.snapshot` without `bemod.game.events` therefore captured snapshots but never received them through the runtime bridge.
+- Fixed dispatch to iterate the sorted union of snapshot subscribers and event subscribers. Snapshot data is delivered only to `gameSnapshotMODIDs`; lifecycle callbacks are invoked only for `gameEventMODIDs`. This preserves the separation between data-read permission and event subscription.
+- Added a snapshot-only MOD to the Tick-to-WASM dispatcher test setup so this capability combination is represented in source tests.
+- Commits: `7b97024b9b66e28c73fd02d440cbbda0ebbdb50a` (dispatcher fix), `7ca29bf478e3078d59c0c44d687a0cabd828554a` (test coverage).
+- Tests were not run because the user's build/test/CI freeze remains active. This is source-level correction only; it does not provide a concrete Minecraft adapter or make live Tick events available.
