@@ -1527,3 +1527,10 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Added bounded Objective-C method-list extraction for small relative and large pointer forms, selector/type-encoding strings, and implementation-address metadata. Commits: `ba0678667f46c198e0a982ae17fe9b2c844b66f1`, followed by correction `b96376619892384a6fd030c4c7feff8a92c6b1f4` for indirectable selector pointer handling.
 - Method-list parser has not yet been run against the IPA; user output is pending. Do not infer safe hooks or callable APIs from static metadata alone.
 - Build/test/CI/sign/install freeze remains active until all identified blockers are resolved.
+
+
+## 2026-12-30 Objective-C selector decoding diagnosis
+- User ran inspector commit `b96376619892384a6fd030c4c7feff8a92c6b1f4`: 174/174 class names still extracted with zero class metadata errors, but the method selector strings were visibly garbled. Treat all those selector strings as invalid; do not infer method semantics or APIs from them.
+- Added small-relative method-pointer diagnostics to `Tools/inspect_minecraft_ipa.py`: signed relative offset, field address, computed target, indirect flag, indirect-slot file offset and raw word, decoded slot pointer, and resolved address. Source-only commit: `dcf83503bfa76d2bd36e4bd138ea6720f91446bb`.
+- Next step: user runs this exact revision on the same IPA and shares compact diagnostic output for the first several entries of `minecraftpeViewController`, `GameControllerHandler_apple`, or `DocumentManager_iOS`. Fix pointer interpretation only after reviewing raw evidence.
+- No build, test, CI, Cargo compile, XCFramework, IPA packaging/signing, installation, or device validation occurred. Conditional build freeze remains in force.
