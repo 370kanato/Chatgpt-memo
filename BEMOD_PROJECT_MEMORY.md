@@ -1295,3 +1295,24 @@ Latest source commit: `599a2df2ae51ddcd0cc26d7f85810df961dee65d`
 
 ### Validation boundary
 No compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA, signing, installation or device validation was run. Conditional build authorization remains inactive until remaining implementation blockers and source review are complete.
+
+
+## 2026-12-30 runtime ownership and binary evidence tooling checkpoint
+
+Latest implementation branch: `feature/bemod-settings-files-optimization-20261229`
+Latest source head: `4dc9beecc22bb2be11fa8a8c791a914b26053026`
+
+### Additional changes since ABI v2 checkpoint
+- Added `BeModWasmModRuntimeManager`, one active session per MOD ID, explicit start/stop, log drain, destroyed-session pruning, and persistent ordinary stop transitions. Session teardown marks enabled MODs ready, disabled MODs discovered; quarantine/failed states remain intact.
+- Package rejection now disables the exact MOD identity; after quarantine/failure the session cancels/destroys its Rust handle. The runtime manager requires `BeModHostStartupRecoveryGate` before any instance creation.
+- Added `BeModHostStartupRecoveryGate`: passes the full pending update record to a component-aware restore closure, stays closed on restore failure, and allows retry. Source tests verify the recovery callback runs before Rust bridge instance creation. Actual injected host startup still needs to instantiate the manager/gate with the real restore callback.
+- Added source tests for manager lifecycle, per-MOD quarantine, stop/re-enable transitions, package rejection, startup gate ordering, and recovery failure. None were run.
+- Extended read-only Mach-O inspection to extract the common arm64 main-executable export set from LC_SYMTAB and dyld export trie (bounded at 100,000 names). `bedrock-ipa-inspect` JSON now includes export count and names alongside exact executable SHA-256 and UUIDs. Export names are evidence only; they do not prove hook safety, layouts, lifetime or thread rules.
+- `IPAArchiveInspection` now captures main executable exports. Exact binary evidence tooling is improved, but the original IPA is still absent.
+
+### Remaining release gates
+- No original Minecraft 1.26.71 IPA bytes in Library. The prior PDF report gives IPA archive SHA-256 `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`, bundle `com.mojang.minecraftpe`, version `1.26.71`, arm64, UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`, and reports 3,689 exported symbols. IPA archive hash is not executable hash. User must provide the exact IPA to independently reproduce executable hash and binary-derived evidence.
+- Swift native bridge and Package.swift conditional link exist, but Cargo.lock, dependency/license inventory, generated XCFramework, actual app runtime wiring, and iOS compile/link proof remain.
+- Permission-bearing Host APIs, guest buffers, app startup callsite for recovery gate, concrete .bedatapack adapter, Game Adapter hook/layout/thread/lifetime/reversibility proof remain.
+- Host IPA/app update install/sign backend and secure Keychain anti-rollback anchor remain.
+- No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, installation or device validation was run. Conditional build authorization remains inactive.
