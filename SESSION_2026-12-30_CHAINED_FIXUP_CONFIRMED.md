@@ -1,0 +1,7 @@
+## 2026-12-30 — Exact chained-fixup slot resolution confirmed
+
+The user ran `Tools/resolve_macho_chained_slot.py` against the exact Minecraft 1.26.71 IPA for `__DATA_CONST` slot VA `0x111996960` and supplied the complete output. The page chain was traversed (1325 pointers visited); the exact requested slot was encountered as a bind node. Pointer format 2, raw word `0x801000000000052b`, bind=true, next=2, import ordinal 1323, pointer addend 0. Import 1323 resolves to `_dispatch_async` from `/usr/lib/libSystem.B.dylib`, non-weak, import addend 0. This conclusively closes the prior slot-to-import uncertainty for stub `0x10fbc1418`. It is a system dispatch trampoline, not a Minecraft game API or safe hook target; it may assist later queue-callsite analysis but does not establish queue consumer/thread semantics.
+
+Updated `docs/MINECRAFT_1_26_71_BINARY_EVIDENCE.md` and `docs/ENGINEERING_STATUS.md` on the active project branch. Project branch HEAD after evidence updates: `74eb3636b7406896cfb6489dde5badee14cacfe4`.
+
+Source review reconfirmed Rust Wasmi currently admits only `bemod.log(i32,i32)->i32`; unknown imports are rejected. Swift host registry/permission primitives are not wired into a general Rust-to-Swift host dispatcher; no Minecraft game APIs are exposed. Build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device-validation freeze remains active. No such build or test actions were performed.
