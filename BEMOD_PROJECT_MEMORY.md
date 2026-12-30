@@ -2088,3 +2088,14 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - stopAll is serialized under activation transaction; host suspension drains queued events before coordinated stop. Adapter deactivation retry uses exponential backoff to 250 ms.
 - Mod Menu activation controller serializes selection store reads/writes; downloaded archive cleanup moved off-main-thread.
 - Remaining: permission-store write failure injection, journal phase crash-window injection, actual SideStore signed binary comparison, XAL callback/coexistence proof, and all compiler/test/device validation after Phase 4 exit.
+
+
+## 2026-12-31 fail-safe revocation and journal crash-phase coverage
+- Permission revoke destroys live WASM handle without calling guest `bemod_on_stop`; guest code must not execute after revoke, especially when permission-store persistence fails. Tests assert no stop export and handle destruction.
+- Added permission-store write-failure regression: coordinator revoke still stops session, clears activation and isolation desired state even when permission file is unreadable.
+- Callback unregister failure forces adapter deactivation off-main-thread; dispatcher blocks reactivation until teardown completes. Added regression for failed tick callback clear.
+- Startup recovery now requires a permission store, ensuring stale grant reconciliation always runs.
+- Added journal crash-phase tests: remove newly owned package after interrupted activation, preserve committed package, and conservatively preserve candidate before ownership marker.
+- Disable path attempts live stop and direct activation-store fallback even if package persistence fails.
+- Commits include `2722b04d9b7a89e54c66fd01796722e84945d1f0`, `a3f682d1a73d74640296833a860b771422cbd0c9`, `aa5c8957f86183b0bed713ec1be902a21101d0c6`, `aff64e567a970c9dbf668ddf69f5510ba94ba3a4`, `b5b580a1add1da7fb9e2e84725f2c3933bc80777`, `da0f8bf173931a8665b43ddefdcd4798b65f9df3`, `d330e0ec214c792104f4fa8761d400e7adccccfd`, `8e88738344df9657caae87587889596baec6b461`, `d3ce1ebef4ee22f3a557bdf79d5c7d6dae5bfe30`.
+- Tests remain unexecuted. Still blocked by XAL callback/coexistence proof and real SideStore-signed fingerprint comparison. Phase 4 remains open.
