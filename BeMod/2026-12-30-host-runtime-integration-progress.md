@@ -221,3 +221,11 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Added source regression tests proving that an existing regular file is preserved, an existing directory and its contents are preserved, and a symbolic-link destination is rejected.
 - Engineering commits: `8c8a16578012b9e53267f5182690129da67ee9e3` (validation helper) and `6543e6773c39fd439deb2aee329d10e7c81b5f41` (tests).
 - Tests are committed but deliberately not executed due to the user's build/test/CI freeze.
+
+
+### Startup activation transaction-race correction (2026-12-30)
+
+- Static review found that `BeModInstallableWasmRuntimeCoordinator.startEnabledPackages()` reconciled persisted activation against a package snapshot gathered before acquiring the package transaction lock. A concurrent install could commit a new activation between that scan and reconciliation, after which the stale snapshot could erase the newly committed activation.
+- Changed startup reconciliation to call the package-store overload of `InstallableModPackageUpdateCoordinator.reconcileActivation`, which re-reads the canonical installed-package references while holding the same transaction lock used by install/remove. The subsequent package scan is used only to resolve and start selected package identities.
+- Engineering commit: `ae3c591f49a77930ebd076e4e3efac639f2039ad` (`Sources/BedrockModCore/BeModInstallableWasmRuntimeCoordinator.swift`).
+- This was a source-level concurrency correction. No test, compile, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation was run.
