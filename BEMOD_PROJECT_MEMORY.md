@@ -1576,3 +1576,13 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated `Tools/run_ipa_one_shot_report.py` to fetch the analyzer from that immutable commit and automatically inspect factory/cleanup helpers, queue constructor/destructor helpers, `enqueueForMainThread:`, `getMainThreadQueue`, and shutdown helper. Commit `47141a4bc846818d219ab6bdbf8af0d6626352dc`.
 - Updated engineering status with the refined evidence and source audit: commit `69eb34045067dc4e692ce7155f8559ffcea01890` (feature branch).
 - The new deep helper pass has not yet been run against the IPA. No build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation occurred; freeze remains active.
+
+
+## 2026-12-30 — Bootstrap source audit findings
+
+- Current Bootstrap schedules its constructor follow-up using Apple's GCD `dispatch_get_main_queue()`. This is not Minecraft's `mMainQueue` member and does not prove the game's consumer thread or tick/render ordering.
+- Bootstrap registry mutation and MOD lifecycle callbacks are main-thread-only at the host layer. This does not establish that Minecraft game objects are safe to access on that thread.
+- Current draft MOD ABI exposes host logging, host bundle-version metadata and MOD storage. `get_game_version` is NULL; no exact Minecraft executable fingerprint gate is wired into Bootstrap activation, and no game API/event/render/input hook is exposed.
+- ModMenu's UIKit overlay is installed from the main dispatch queue and is a host UI integration, not a gameplay API.
+- The source has retained CFBundle records, reverse-order callback cleanup and transactional load rollback, but these remain source-level observations until the frozen build/test/device gate is reopened.
+- Engineering status source audit and factory-window refinement: [69eb34045067dc4e692ce7155f8559ffcea01890](https://github.com/370kanato/Bedrock-iOS-ModLauncher/commit/69eb34045067dc4e692ce7155f8559ffcea01890).
