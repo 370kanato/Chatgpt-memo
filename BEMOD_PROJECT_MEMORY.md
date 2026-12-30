@@ -1488,3 +1488,12 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - New JSON fields: `mach_o.objc_sections` (all Objective-C section descriptors with VM address/size/file offset/alignment/relocation count/flags) and `mach_o.dyld_chained_fixups` (payload file offset/size when `LC_DYLD_CHAINED_FIXUPS` is present, with bounds validation).
 - This deliberately does not decode chained pointers or assume raw pointer values are file offsets. It is preparatory evidence for selecting a correct arm64 pointer-resolution strategy; no selector-to-class association or callable API is established.
 - Next user-side step: fetch the updated script and rerun the read-only inspection on the existing IPA, then share compact output for `objc_sections` and `dyld_chained_fixups`. No BeMod build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation was run.
+
+
+## 2026-12-30 — Target IPA Objective-C section map received; chained-fixups parser advanced
+
+- User ran the section-map inspector successfully. Key section sizes: `__objc_classlist` 1,392 bytes; `__objc_const` 61,680; `__objc_methlist` 40,380; `__objc_selrefs` 23,568; `__objc_ivar` 2,460. Other relevant sections include `__objc_catlist`, `__objc_protolist`, `__objc_classrefs`, `__objc_superrefs`, and `__objc_data`.
+- `LC_DYLD_CHAINED_FIXUPS` payload exists at file offset 304,889,856, size 699,328 bytes. This confirms chained fixup metadata must be understood before safely interpreting pointer-bearing Objective-C structures.
+- Updated `Tools/inspect_minecraft_ipa.py` to parse bounded fixups header and starts-in-image/starts-in-segment metadata (version, offsets/formats, per-segment pointer format, page size, segment offset, page count/start entries). Commit `6272908bc11001169c96d4c310a52362f5d5fb5a`, blob `e9fe32c9e423b8b1449eec751742c0ac25fe24d7`.
+- Important limit: the new parser does not decode individual pointer chains or claim Objective-C method ownership. Next step is to capture the actual pointer-format metadata from a-Shell, then implement only the format(s) actually present with strict bounds and explicit unsupported cases.
+- No BeMod build/test/CI, Cargo/XCFramework, IPA packaging/signing/install, or device validation was performed.
