@@ -13,6 +13,7 @@ Commits:
 - `2a87ba78d05ece5768a9082d71ef3d191dda0407` — correct explicit disable vs process teardown semantics.
 - `582ba5b8f7615cd8ecb57fc94bb611a0d639d422` — bind runtime identity to manifest + module contents.
 - `591cb879ae8ad110ea467cd83620fbcfbc8d5bc9` — update completion plan with actual implementation status.
+- `1abff801d8308fff0a8228715765aefa9df22ab0` — make repeated package startup idempotent.
 
 ## What the new coordinator does
 - Re-discovers installed packages through the validated package store.
