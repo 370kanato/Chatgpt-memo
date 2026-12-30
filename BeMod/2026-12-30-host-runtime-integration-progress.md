@@ -172,3 +172,14 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Tests were not run because the user's build/test/CI freeze remains active. This is source-level correction only; it does not provide a concrete Minecraft adapter or make live Tick events available.
 
 - Tightened the dispatcher regression test so the snapshot-only MOD and event-only MOD are separate instances; the test no longer relies on a combined-capability MOD to make the shared fake bridge snapshot non-empty. Follow-up test commit: `5f97c23b1dffcc290a656770c631e47c3080c953`. Still not executed.
+
+
+### ABI / adapter / integration follow-up (2026-12-30)
+
+Engineering branch: `feature/bemod-foundation-integration-20261230`
+
+- Cross-checked `BeModWasmHostAPIVersionRegistry`, Rust runtime ABI v3, Swift bridge, and the public C header. Swift and Rust both assign `bemod.game.events` mask bit `4`, but the C header exposed only logging `1` and snapshot `2`. Added `BEMOD_HOST_API_GAME_EVENTS = 4` to `Runtime/BeModWasmRuntime/include/bemod_wasm_runtime.h`. Commit: `629ea3d010ffff12a0bab14f430f4bc034fd2833`.
+- Reviewed the adapter registry contract: exact fingerprint/evidence gate, callback thread requirements, bounded copied snapshots, generation-checked opaque handles, and teardown-waits-for-callbacks are required before registration. No concrete 1.26.71.01 adapter is currently evidenced/registered in source.
+- The current available IPA analysis notes do not yet establish a verified Tick/Render call site, full calling convention, object lifetime, or safe reversible hook transaction. Therefore no guessed native hook or pointer dereference was added. Player/world data, HUD/F3 live telemetry, and render-path entity culling remain correctly unavailable until that evidence exists.
+- Reviewed the community store client: signed catalog trust roots are pinned in the host, catalog and artifact sizes are bounded, HTTPS/redirect constraints and SHA-256 checks are enforced. A live catalog endpoint and signing keys are still deployment configuration; store source alone is not a live published catalog.
+- No build, test, CI, XCFramework packaging, IPA signing, install, or device validation was run. The user's source-first build freeze remains in force.
