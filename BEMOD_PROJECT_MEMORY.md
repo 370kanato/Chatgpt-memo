@@ -2231,3 +2231,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 08:52 JST — selection marker permissions
 - Added test rejecting a non-private (0755) marker directory, matching Bootstrap C fail-closed directory permissions; fixture mode explicitly set. Commits 87ebe6e7547a0f1acc9f12b969e05552c193c8fa and 1065b56f751dd042b862bc9d403b842576bd7062. Unexecuted.
+
+
+## 2026-12-31 08:53 JST — XAL source identity guard
+- Packager now requires exact Minecraft 1.26.71 callback scheme ms-xal-000000004c17c01a and rejects missing/other schemes; tests added. This protects XAL metadata during repackaging but does not solve duplicate-scheme app routing. Commits b11f53b0167779f6591387cf41cbdb9956a662b8 and ea994d8c8cc19ed4d30789f4db242a20a0a37ad1.
+- Coexistence remains blocked by lack of authorized alternate XAL client redirect or exact-build callback trace.
