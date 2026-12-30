@@ -1622,3 +1622,15 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Likely cause: the already-downloaded root-level `run_ipa_one_shot_report.py` was not replaced after its branch copy was updated, so it still pins analyzer downloads to the older d381bb1d463ba74cde3491704279bbdb028bf4f4 commit. Download the current branch runner into Documents root before rerunning. The current branch runner pins dependency refresh to fc7f9919ce7d57253c90a907326a730e99bbfacc.
 - If needed, inspect `analyzer_dependencies["disassemble_minecraft_lifecycle.py"].sha256` in report.json to verify which source was actually downloaded. No IPA changes or tests/builds were performed; build/test freeze remains active.
 - Completion-plan follow-up commit: c6d50d96a232d5f248c480f5332d917ecb6bc23c.
+
+
+## 2026-12-30 — Targeted IPA indirect-call windows completed
+
+- User refreshed the stale local dependency decoder from the active BeMod branch (15,263 bytes). The targeted disassembler then completed successfully and emitted seven function windows from the exact Minecraft 1.26.71 IPA.
+- `startApp` at `0x10001e374–0x10001e410` calls a game-object vtable entry at byte offset `+0xf8` (`0x10001e3fc`). Its semantic identity and thread/ABI contract remain unknown.
+- Separate function `0x10001e410–0x10001e628` invokes the runtime `mCreateGame`-associated erased callable at `0x10001e468`; concrete target and hidden-result ABI remain unresolved. It also contains virtual calls at `0x10001e48c`, `0x10001e4a4`, `0x10001e4e8`, `0x10001e548`, `0x10001e598`, and `0x10001e5d4`. Several are consistent with refcount-zero release/destruction paths; `0x10001e548` loads vtable byte offset `+0x100` but remains semantically unidentified.
+- Cleanup window `0x10001e780–0x10001e8b4`: refcount-triggered virtual release at `0x10001e7cc`, virtual call at `0x10001e854`, and tail branch at `0x10001e8a0`. No safe hook contract follows from these patterns.
+- Queue candidate `0x100022418–0x1000227e4` and adjacent function `0x1000227e4–0x100022b4c` both call helper `0x100022be4` (callsites `0x100022678` and `0x100022888`). This shared helper is the next queue-analysis priority. Queue operation roles and consumer thread remain unproven.
+- `0x1000228fc` is a pointer-chain/vtable `+24` indirect call; queue-consumer relation is unproven. `0x100022dc0` uses vtable offset `+32` in a cleanup-like loop with deallocator calls. `0x100022ff4` is a refcount-zero virtual release path.
+- Next: inspect `0x100022be4`, allocator/deallocator helpers `0x107c117c0`/`0x107c117c4`, release helper `0x107c21ed0`, then trace producer/consumer callers and thread drain path. Do not implement or enable hooks until ABI, thread affinity, lifetime and reversible teardown are established.
+- Static read-only analysis only; no tests/build/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation. Build/test freeze remains active.
