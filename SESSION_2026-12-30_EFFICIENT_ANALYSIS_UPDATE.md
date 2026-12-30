@@ -69,3 +69,22 @@ Reviewed the current source of the lifecycle disassembler, IPA inspector/Objecti
 Found and fixed a reproducibility/supply-chain weakness: the one-shot report previously fetched executable analyzer dependencies from a mutable branch URL and ran them without comparing the downloaded bytes to an expected digest. It now fetches the dependencies from immutable reviewed commit `145e0a7b47a96a853c49bc8416989b6bd11fcafe`. The update is in `Bedrock-iOS-ModLauncher` commit `e7674a9cf86ac8e3b261b152991dbc4deefcb731`.
 
 This pins the source revision, but does not itself prove analyzer correctness or provide new IPA findings. No analyzer was run and no IPA was processed in this pass. Full register dataflow, indirect-call provenance, CFG, C++ ABI, ownership, and thread/lifetime contracts remain unresolved. Build/test/CI/compile/sign/package/install/device-validation freeze remains active.
+
+
+## Fresh iPhone one-shot report review (2026-12-30)
+
+Reviewed the newly supplied `BeMod_IPA_OneShot_Report(3).zip`. It contains the README and both JSON reports. All four bounded analyzers completed with status `ok`. Target fingerprint matches the prior report (IPA SHA-256 `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`; executable SHA-256 `a3fd046fb9eceec2efe52414d66eba75e6692304bcae0baf2ed1fcfbd0acd1f2`).
+
+Confirmed type encodings and offsets:
+- `_minecraftGame`: unique_ptr<IMinecraftGame, default_delete<IMinecraftGame>>, +16, size 8.
+- `_platform`: unique_ptr<AppPlatform_apple, default_delete<AppPlatform_apple>>, +24, size 8.
+- `mCreateGame`: move_only_function<std::unique_ptr<IMinecraftGame>()>, +32, size 64.
+- `mMainQueue`: MPMCQueue<std::function<void()>>, +184, size 616.
+
+Lifecycle windows: `getMinecraftGame` at `0x10001d5dc` reads and returns the stored _minecraftGame pointer; `shutdownApp` at `0x10001e2c8` clears _platform and _minecraftGame storage before cleanup; `startApp` at `0x10001e374` ends at `0x10001e40c` and has unresolved BLR at `0x10001e3fc` via receiver offset +248. The separate function starts at `0x10001e410`; do not attribute its `0x10001e468` call to startApp.
+
+The chained-fixup slot `0x111996960` binds `_dispatch_async`, but this does not establish a caller. Direct BL xrefs to `0x10fbc1418` remain 0. The false candidate at `0x105bb78b0` remains rejected because x8 is overwritten at `0x105bb78b4`.
+
+The new report's lifecycle-disassembler and IPA-inspector dependency hashes differ from the previous report; the chained-slot and direct-BL analyzer hashes are unchanged. The IPA fingerprint itself is unchanged. This is not proof of additional callsite resolution. The report still does not resolve mCreateGame invocation/ownership, mMainQueue thread semantics, or the +248 dispatch target. No safe gameplay API/hook is established.
+
+No build/test/CI/compile/sign/package/install/device validation was performed. Build freeze and all WASM/native pointer safety constraints remain active.
