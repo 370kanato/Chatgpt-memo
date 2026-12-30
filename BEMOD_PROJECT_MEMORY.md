@@ -2137,20 +2137,25 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - This is source-only; no compile/test. Full call-site/compiler validation still required after Phase 4 exit.
 
 
-## 2026-12-31 08:45 JST — fingerprint tamper tests
+## 2026-12-31 08:38 JST — fingerprint tamper tests
 - Added parallel Python and Swift vectors: modifying an LC_SEGMENT_64 load-command field changes the canonical digest; duplicate LC_CODE_SIGNATURE commands are rejected. Commits 1934ee3ee90023df35521a6651f659116233b82d and a583383a197c75429169f94cf8d9edfb3aa376f0.
 - Required permission store in recoverIfNeeded; commit 9762290170c51b5e4ce3149c5d8e71682234bf1d.
 - No tests run. Actual SideStore signed binary comparison still blocks fingerprint release confidence; XAL callback/coexistence still unproven.
 
 
-## 2026-12-31 08:50 JST — stopAll lock probe
+## 2026-12-31 08:38 JST — stopAll lock probe
 - Strengthened stopAll/in-flight-export/new-start regression with an activeMODIDs probe that must block on the manager lifecycle lock while stopAll waits for the guest call. Commit 69d8d9779b25a1a165a2f6dfe34ec6f1811a64d1. Unexecuted.
 
 
-## 2026-12-31 09:00 JST — signed update UI I/O
+## 2026-12-31 08:39 JST — signed update UI I/O
 - Moved installed-package scans in signed release check/update actions to utility detached tasks and live WASM session stop/guest teardown to a user-initiated detached task before update install. Commits 44e0201472a8f6cd04c3e7355f3cd81918f9b6a7 and ffcd5adbd4cec2563b3ba0eae211716a3eeec227.
 - No compiler/tests run. Swift actor/Sendable validation remains required after Phase 4 exit.
 
 
-## 2026-12-31 09:05 JST — Mod Menu overlap guards
+## 2026-12-31 08:39 JST — Mod Menu overlap guards
 - Added defensive isWorking guards across file/data/package imports, permission approval/revocation, removal and community MOD download so stale callbacks cannot overlap shared UI operation state. Commit ad19754b5e43fd9cc4c56df50605c8d61a30491c. Source-only, untested.
+
+
+## 2026-12-31 08:39 JST — revised noon schedule
+- 08:39–09:15 event/stop race audit; 09:15–10:00 fingerprint/tamper review; 10:00–10:40 XAL decision; 10:40–11:30 UI/package/recovery audit; 11:30–12:00 Phase 4 gate and project status closeout.
+- 3 h 21 min remain. A source-audit closeout may be possible; validated IPA remains blocked by actual SideStore-signed fingerprint comparison, exact-build XAL callback evidence, and the user's build/test freeze. No original app/worlds changes.
