@@ -1353,3 +1353,18 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated `docs/ENGINEERING_STATUS.md`: Wasmi source exists but only logging import is implemented; permission-bearing Host API and guest buffers, XCFramework, app runtime integration, Cargo.lock/license inventory and concrete game adapter remain incomplete.
 - No cargo, compiler, tests, build, XCFramework, signing, packaging, install or device validation was run. Conditional build authorization is still inactive.
 - The a-Shell report has not yet been produced; user must run the documented command and share only its JSON output. Concrete Minecraft Resource Adapter and game API implementation must wait for exact target binary evidence.
+
+
+## 2026-12-30 a-Shell IPA inspection follow-up
+
+- User confirmed the original target IPA is present in a-Shell Documents, so an upload to ChatGPT is unnecessary:
+  `Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa` (674 MB).
+- ZIP directory inspection (metadata only; no extraction) found:
+  - `Payload/minecraftpe.app/minecraftpe`, uncompressed size 312,005,344 bytes.
+  - `Payload/minecraftpe.app/Info.plist`, present.
+- First inspector attempts produced an empty `minecraft-evidence.json`. The initial error was a missing path because the guessed filename was wrong. Later compound/redirection attempts returned no useful status/error file; do not assume the process completed or infer an OOM without evidence.
+- Updated `Tools/inspect_minecraft_ipa.py` to stream the executable member into a temporary file in 1 MiB chunks and inspect it through a read-only mmap rather than `archive.read()` loading the full 312 MB executable into Python memory. Also adjusted mapped-buffer handling and export-trie NUL parsing. Commits made on `feature/bemod-settings-files-optimization-20261229`: `adffd87cc575e36d538171344352d636652c8b7f`, `a230aa4c7babca8b726c4c3b615704e662798dae`.
+- GitHub fetch confirms the branch source contains the mmap and export-trie changes. However, a-Shell curl reported downloading only 8,871 bytes, which appears inconsistent with the current fetched source length; possible stale/raw URL cache or a different file revision. Must verify downloaded script on-device before retrying. Use a cache-busting query parameter with the latest commit SHA and check file size or grep for `mmap`.
+- Last retry still produced an empty JSON; the attempted `minecraft-inspection-error.txt` was not present, and the follow-up JSON parse failed at byte 0. Root cause is not yet established. Next step: refresh the script with a cache-busting URL, verify its contents, then run the Python command alone without shell redirection/compound chaining so any exception is visible directly. Only after successful completion inspect the JSON.
+- User explicitly asked that project notes be kept updated continuously. Continue updating this GitHub memo after meaningful work.
+- No Cargo, compiler, tests, build, XCFramework, signing, packaging, installation or device validation has been run. Conditional build authorization remains inactive until all known blockers are genuinely resolved.
