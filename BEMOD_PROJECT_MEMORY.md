@@ -1586,3 +1586,21 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - ModMenu's UIKit overlay is installed from the main dispatch queue and is a host UI integration, not a gameplay API.
 - The source has retained CFBundle records, reverse-order callback cleanup and transactional load rollback, but these remain source-level observations until the frozen build/test/device gate is reopened.
 - Engineering status source audit and factory-window refinement: [69eb34045067dc4e692ce7155f8559ffcea01890](https://github.com/370kanato/Bedrock-iOS-ModLauncher/commit/69eb34045067dc4e692ce7155f8559ffcea01890).
+
+
+## 2026-12-30 — Parallel BeMod completion work continued
+
+- Active development branch: feature/bemod-foundation-integration-20261230. Latest BeMod source-audit checkpoint commit: 945ac394bab5eda07288e51cd28bee42358b0c34.
+- Queue evidence refinement: mMainQueue is identified in the supplied Deep Analysis 10 report as MPMCQueue<std::function<void()>>, object offset 184, reported size 616. Constructor 0x10002082c; destructor 0x100020754; queue operation candidate 0x100022418. The operation uses exclusive atomic sequences, retries, allocation and helper 0x100022be4. It is strong evidence of a concurrent queue, but enqueue/dequeue identity, exact node/callable layout and consumer thread remain unproven.
+- Added Tools/trace_minecraft_indirect_branches.py. It inventories BLR/BR sites across __TEXT,__text, associates function windows from LC_FUNCTION_STARTS, and best-effort traces ADRP/ADD/MOV/LDR target-register provenance without Capstone. Candidate slot VAs are not treated as proven targets.
+- Integrated that scanner into Tools/run_ipa_one_shot_report.py, pinned analyzer dependencies to immutable commit d381bb1d463ba74cde3491704279bbdb028bf4f4. The one-shot output cap is 5,000 indirect branch sites with 24 preceding and 8 following instructions per site; the scanner uses packed 32-bit instruction storage to reduce memory use on a-Shell.
+- Exact a-Shell command from Documents:
+  python3 Tools/run_ipa_one_shot_report.py "Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa"
+  Output folder: BeMod_IPA_OneShot_Report. This is the remaining external evidence input needed to classify new indirect branch callsites and candidate target registers. No iPhone local files were accessed or changed by ChatGPT.
+- Source hardening: BeModGameEventDispatcher registration flags are set before adapter-owned setters, ensuring rollback attempts nil-handler cleanup after a setter partially installs then throws. Added regression test source for partial Tick and Render registration failures.
+- WASM lifecycle hardening: BeModWasmRuntimeSession.stop now holds a recursive lifecycle lock across snapshot clearing, bemod_on_stop, and handle destruction, preventing a concurrent invocation from entering the former gap. Added a regression test source for concurrent stop/invoke exclusion.
+- Performance: event-only MODs no longer trigger game snapshot JSON encoding, entity-array trimming, or process-memory sampling. Added a regression test source for this fast path.
+- Added cross-workstream audit to docs/BEMOD_FOUNDATION_COMPLETION_PLAN.md: queue/thread boundary, indirect callers, hook teardown/lifetime, F3/Culling/API capability status, WASM/SDK/Store/Mod Menu readiness, and performance measurement requirements.
+- CLI command audit: current BeModPackageCLI supports init/build/test/doctor/pack/inspect/validate. Its test command is a Python Mock Host self-test, not Minecraft integration. doctor checks clang and python3 and prints a wasm32-target reminder. There are no sign/publish/docs subcommands in this CLI source. Store signature verification and catalogue distribution are separate tooling.
+- No build, compile, tests, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation was performed. All newly added tests remain unexecuted. Build/test freeze remains active.
+- Next critical step: run the updated one-shot IPA static analysis on the user's exact IPA, then use its indirect_branches output and the already known MPMC queue helper windows to classify producer/consumer/callback execution paths. Do not implement a concrete Minecraft adapter or enable hooks until thread, ABI, object lifetime and reversible teardown are proven.
