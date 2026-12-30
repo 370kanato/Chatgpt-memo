@@ -2227,3 +2227,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - XAL callback scheme must remain intact. Same-ID replacement removes the two-app scheme collision but does not by itself prove the exact 1.26.71 XAL callback flow or Xbox sign-in success.
 - Original app/world preservation is no longer a release requirement. Still do not uninstall or overwrite anything before a built IPA is ready and its install path is verified.
 - This user decision does NOT lift the previously explicit build/test/CI/package/sign/install/device-validation freeze. Continue source-only work until Phase 4 static audit exit; no build/test was run as a result of this clarification.
+
+
+## 2026-12-31 08:52 JST — selection marker permissions
+- Added test rejecting a non-private (0755) marker directory, matching Bootstrap C fail-closed directory permissions; fixture mode explicitly set. Commits 87ebe6e7547a0f1acc9f12b969e05552c193c8fa and 1065b56f751dd042b862bc9d403b842576bd7062. Unexecuted.
