@@ -1504,3 +1504,10 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Updated `Tools/inspect_minecraft_ipa.py` to walk format-2 pointer chains using the `next` field (4-byte stride), handle page multi-start overflow entries, distinguish bind/rebase raw fields, cap traversal and samples, and report unsupported formats or bounds/cycle errors. It deliberately does not resolve runtime addresses or infer callable APIs.
 - Source commit: `0a2df1f6481ab6ec03426281950643abf02e7595`. This is a source-only change; it has not yet been run against the IPA. User should fetch this exact commit and share compact decode counts/status/errors and a few samples.
 - No BeMod build, tests, CI, Cargo compile, XCFramework, IPA packaging/signing, installation, or device validation was performed. All freeze gates remain open.
+
+## 2026-12-30 — chained pointers decoded; Objective-C slot evidence next
+
+- User ran `inspect_minecraft_ipa.py` at commit `0a2df1f6481ab6ec03426281950643abf02e7595` against `Minecraft_ Play with Friends!_1.26.71_14.0_ipalibrary.me.ipa`.
+- Exact result: `raw_pointer_words_decoded`, 779,585 pointer words, 43,014 binds, 736,571 rebases, no unsupported segments, no errors. Interpretation remains raw fields only; no callable API is established.
+- Added Objective-C aligned pointer-slot evidence collection to `Tools/inspect_minecraft_ipa.py`, source commit `20a7ed08df7579f8fe0c878d777558d21f71f167` (blob `e873179d89bd64a763aa16ce492d44f6c62c652d`). It collects bounded raw pointer words by Objective-C section, not resolved addresses or API claims.
+- Next user-side step is to run the new inspector and share per-section counts plus selected samples. No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation were performed; freeze gates remain open.
