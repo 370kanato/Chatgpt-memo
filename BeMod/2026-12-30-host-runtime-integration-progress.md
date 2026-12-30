@@ -41,3 +41,30 @@ No build, compile, test, CI, Cargo build/test, XCFramework generation, IPA packa
 4. Continue reverse engineering only the exact Minecraft game lifecycle callsites needed for the adapter, then implement the first narrow Tick + read-only player/world snapshots with proven thread/lifetime contracts.
 5. Add real rendering/HUD and entity-culling capabilities only after their game-thread/render-thread contracts are proven.
 6. Complete rollback implementation and static security/lifecycle review before the build freeze lifts.
+
+
+## Additional requested work: XCFramework, lockfile, Minecraft hooks, HUD/culling, updater (2026-12-30)
+
+User explicitly requested the remaining runtime/game integration blockers be addressed and asked for an easy update mechanism as part of the BeMod foundation.
+
+Engineering branch: `370kanato/Bedrock-iOS-ModLauncher` / `feature/bemod-foundation-integration-20261230`.
+
+### Source changes made
+
+- Added `Runtime/BeModWasmRuntime/Cargo.lock` (Cargo lockfile v4) for the pinned `wasmi = 2.0.6` runtime dependency graph. The seed was assembled from the official Wasmi v2.0.6 release lock graph and published crate checksums; it has **not** been verified by Cargo because the user's build/test/CI freeze remains in force. Treat Cargo `--locked` validation as pending.
+- Tuned the Rust release profile for fat LTO and one codegen unit. Kept symbol stripping disabled so exported C ABI symbols remain available to the host linker.
+- Hardened `Runtime/BeModWasmRuntime/build-xcframework.sh`: requires a non-empty lockfile, exact Rust 1.86.0 toolchain, installed `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets, rejects output collisions before building, uses `cargo build --locked`, and checks both static-library slices and C headers after XCFramework creation.
+- Added `.github/workflows/build-wasm-runtime.yml`, manual-dispatch only, to build and upload an unsigned iOS + iOS Simulator XCFramework. Workflow has not been run.
+- Added Settings update controls: stable/beta channel selection, manual signed-feed check, and optional check-on-menu-open. Checks use HTTPS feed metadata and host-pinned Ed25519 keys, and do not commit anti-replay sequence until an artifact is accepted.
+- Extended the IPA packager with `--release-feed-url` and repeatable `--release-public-key KEY_ID=BASE64`. It validates HTTPS, key IDs, Base64, and 32-byte Ed25519 keys, embeds `BeModReleaseFeedURL` / `BeModReleasePublicKeys` in the main app Info.plist, and checks output metadata. No endpoint or public key is configured by default. The Settings UI checks/presents a signed release; one-tap update apply is still pending. The Core update coordinator already provides download/inspect/install/activation/health-gated rollback primitives, but the menu action is not yet connected.
+- Added `BeModEntityCullingPolicy`: fail-open distance policy that protects local player, targeted entity, and protected entity types. It is policy logic only, not connected to Minecraft draw calls.
+- Added `BeModHUDOverlayView`: transparent screen-space telemetry renderer. It omits unavailable values and reports waiting for a verified adapter by default. It is not yet mounted over the game window or fed by a real adapter.
+- Updated foundation/update/culling docs with honest implementation gates.
+
+### Minecraft adapter status — deliberately blocked
+
+The exact-build evidence ledger still does not prove a safe Tick/Render hook, game-thread scheduler, render interception point, or retainable game-object lifetime. `enqueueForMainThread:` remains only a scheduler candidate; `drawFrame` has unresolved thread/reentrancy and virtual-call behavior. `getMinecraftGame` is borrowed-pointer only. No fake adapter, hardcoded hook offset, or raw pointer cache was introduced. Actual Minecraft Tick/Render hooks and renderer-level Entity Culling remain blocked until those contracts are proven from the exact 1.26.71.01 executable.
+
+### Freeze status
+
+No Cargo command, build, compiler, tests, CI, XCFramework generation, IPA packaging/signing, installation, or device validation was run. The manual workflow was added but not dispatched. Static source review only.
