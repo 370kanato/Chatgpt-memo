@@ -183,3 +183,14 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - The current available IPA analysis notes do not yet establish a verified Tick/Render call site, full calling convention, object lifetime, or safe reversible hook transaction. Therefore no guessed native hook or pointer dereference was added. Player/world data, HUD/F3 live telemetry, and render-path entity culling remain correctly unavailable until that evidence exists.
 - Reviewed the community store client: signed catalog trust roots are pinned in the host, catalog and artifact sizes are bounded, HTTPS/redirect constraints and SHA-256 checks are enforced. A live catalog endpoint and signing keys are still deployment configuration; store source alone is not a live published catalog.
 - No build, test, CI, XCFramework packaging, IPA signing, install, or device validation was run. The user's source-first build freeze remains in force.
+
+
+## Follow-up: ABI v3 combined capability coverage (2026-12-30)
+
+- Re-fetched the engineering branch at `feature/bemod-foundation-integration-20261230`; current head before this follow-up was `629ea3d010ffff12a0bab14f430f4bc034fd2833`.
+- Re-reviewed the Rust runtime exports, C header, Swift ABI declarations, host API registry, package coordinator, adapter registry, and community-store import path.
+- Added a source-level regression test that negotiates all three built-in APIs together and asserts mask `7`, with only `gameSnapshotRead` permission required. Commit: `b4cdaef05d88b9316c213b7f7097799496b850e4`.
+- This is source-only coverage; it was not executed because the user's build/test/CI freeze remains in force.
+- Confirmed the signed in-app MOD Store UI is present, but a live catalogue still requires the host IPA to embed a valid HTTPS catalogue endpoint and pinned Ed25519 public key(s). Until configured, the GitHub `.bemod` download + Files import route remains the available distribution path.
+- Confirmed no concrete exact-build Minecraft adapter is registered. Therefore Tick/Render hooks, player/world/entity reads, live HUD telemetry, and render-call Entity Culling remain blocked on verified 1.26.71.01 binary evidence and a safe hook/lifetime/thread contract; no guessed offsets or hooks were added.
+- No compile, test, CI, Cargo build, XCFramework build, IPA package/sign, installation, or device validation was run.
