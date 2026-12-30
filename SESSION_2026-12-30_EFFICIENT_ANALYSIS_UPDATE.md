@@ -88,3 +88,15 @@ The chained-fixup slot `0x111996960` binds `_dispatch_async`, but this does not 
 The new report's lifecycle-disassembler and IPA-inspector dependency hashes differ from the previous report; the chained-slot and direct-BL analyzer hashes are unchanged. The IPA fingerprint itself is unchanged. This is not proof of additional callsite resolution. The report still does not resolve mCreateGame invocation/ownership, mMainQueue thread semantics, or the +248 dispatch target. No safe gameplay API/hook is established.
 
 No build/test/CI/compile/sign/package/install/device validation was performed. Build freeze and all WASM/native pointer safety constraints remain active.
+
+
+## Parallel static-analysis expansion (2026-12-30)
+
+Re-read the raw ARM64 windows in the supplied report and separated the callsite roles:
+- `startApp` uses the `_platform` ivar offset at `0x10001e3ec`, loads the platform pointer at `0x10001e3f0`, loads its first pointer at `0x10001e3f4`, loads the +248 entry at `0x10001e3f8`, then executes `blr x8` at `0x10001e3fc`. Metadata types _platform as `unique_ptr<AppPlatform_apple>`. This is virtual-dispatch-shaped, but the target method/vtable/implementation and hook safety are not known.
+- `mMainQueue` is addressed and passed to helper `0x100020754` from `.cxx_destruct` (call at `0x10001e7e4`), and passed to helper `0x10002082c` from `.cxx_construct` (call at `0x10001e910`, x1=1024). This establishes constructor/destructor helper sites only, not queue semantics or thread affinity.
+- `mCreateGame` is addressed in `.cxx_destruct` at `0x10001e83c–0x10001e854`; x9 is loaded from field +8 and called indirectly. This may be type-erased callable management; it does not prove the factory target is invoked in the destructor.
+
+Added `Tools/find_macho_arm64_ivar_offset_refs.py` to scan for ADRP + LDRSW references to exact ivar-offset globals, with raw instruction windows and explicit limitations. Updated the one-shot orchestrator to derive current addresses from IPA metadata and scan `_minecraftGame`, `_platform`, `mCreateGame`, and `mMainQueue`. Scanner commit `b0216e2af16ffbbabbd59c55041937a0dc28461f`; orchestrator commit `b22cc3d54bee803b76262d0f3738c4d2beeee19b`. The new scan has not yet been run on the IPA; no additional xref results are claimed.
+
+Build/test/CI/compile/sign/package/install/device-validation freeze remains active.
