@@ -2099,3 +2099,11 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Disable path attempts live stop and direct activation-store fallback even if package persistence fails.
 - Commits include `2722b04d9b7a89e54c66fd01796722e84945d1f0`, `a3f682d1a73d74640296833a860b771422cbd0c9`, `aa5c8957f86183b0bed713ec1be902a21101d0c6`, `aff64e567a970c9dbf668ddf69f5510ba94ba3a4`, `b5b580a1add1da7fb9e2e84725f2c3933bc80777`, `da0f8bf173931a8665b43ddefdcd4798b65f9df3`, `d330e0ec214c792104f4fa8761d400e7adccccfd`, `8e88738344df9657caae87587889596baec6b461`, `d3ce1ebef4ee22f3a557bdf79d5c7d6dae5bfe30`.
 - Tests remain unexecuted. Still blocked by XAL callback/coexistence proof and real SideStore-signed fingerprint comparison. Phase 4 remains open.
+
+
+## XAL callback coexistence gate — 2026-12-31
+- Supplied IPA reports bundle ID `com.mojang.minecraftpe` and scheme `ms-xal-000000004c17c01a`.
+- Public Minecraft Bedrock iOS XAL config maps client ID `000000004c17c01a` to `ms-xal-000000004c17c01a://auth` (community corroboration: https://github.com/Sandertv/gophertunnel/blob/master/minecraft/auth/xbox.go#L1135-L1162).
+- Apple's custom URL scheme docs warn that if multiple apps register the same scheme, the target app is undefined: https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app
+- Separate Bundle ID alone does not solve scheme collision; same Bundle ID prevents side-by-side installation. Exact Minecraft 1.26.71 XAL callback path (internal auth-session capture vs UIApplication/UIScene URL dispatch) is not proven.
+- Do not alter Bundle ID/scheme or install over original. Need a real callback trace or authorized distinct XAL client registration. External blocker to safe app coexistence.
