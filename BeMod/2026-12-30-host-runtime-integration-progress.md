@@ -107,3 +107,31 @@ Created `docs/COMMUNITY_MOD_ECOSYSTEM.md` and expanded `docs/BEMOD_FOUNDATION_CO
 - Priority sequence: verify Cargo/XCFramework; prove reversible exact-build Tick/Render contracts; implement 1.26.71.01 adapter and snapshots; live telemetry + F3; real Tick/Render MOD callbacks; renderer-connected culling; community SDK; signed host IPA update delivery.
 
 This is requirements/design work only. No Tick/Render hook or live adapter was fabricated. The existing adapter registry is a contract, not an implementation. HUD still has no live game telemetry. Culling is still a pure policy. Cargo lock and updater remain unverified. Existing build/test/CI/sign/package/install/device-validation freeze remains active.
+
+
+### Signed GitHub MOD Store, Files import, F3 Debug shell, SDK CLI, and host IPA update (2026-12-30)
+
+Engineering branch: `feature/bemod-foundation-integration-20261230`
+Engineering source checkpoint at implementation start: `8c0d24d8fc42ee6923b8ffa57f6b15e90622e44d`; status/plan documentation commits followed.
+
+User chose both MOD distribution paths:
+1. GitHub Releases: download a .bemod in Safari/Files and import via Mods → Import or Documents/BedrockIOSMods/Incoming.
+2. In-game signed MOD Store in the left BeMod navigation, with an entry from Settings. It lists GitHub repositories and downloads signed catalogue artifacts.
+
+Source changes:
+- Added `BeModCommunityStoreClient.swift`: Ed25519-signed catalogue, host-pinned public keys, bounded metadata, monotonic sequence input, GitHub URL allowlist, artifact byte-size and SHA-256 verification.
+- Added MOD Store navigation and Settings entry. Store downloads match signed catalogue ID/version/Minecraft target and flow through existing package inspection and permission consent. Store and Files import share the same package manager.
+- Added `docs/COMMUNITY_MOD_STORE.md`, JSON schema, and `tools/sign_bemod_community_catalog.py`. The packager accepts `--community-store-catalog-url` and host-pinned `--release-public-key`. Store-only packaging also embeds `BeModHostVersion` and `BeModHostAPIVersion`.
+- Current host IPA does NOT yet contain a configured catalogue URL/public key. A dedicated catalogue repo and Ed25519 key must be provisioned, then included in a future host IPA.
+- Added `BeModHostUpdateCoordinator.swift`: validates signed `bemod.host` IPA metadata, compatibility, version progression, size/hash, exports verified IPA to Documents/BedrockIOSMods/HostUpdates, and leaves installation to SideStore. Added separate `--host-release-feed-url` and host trust-store state.
+- Raised signed IPA maximum to 2 GiB (ordinary MOD packages stay 512 MiB) and allowed opt-in GitHub asset CDN redirects constrained to known GitHub hosts.
+- Added CLI `build`, `test`, `doctor`; SDK quick-start and F3 sample design notes.
+- Added expanded Java-style F3 Debug screen reachable from Settings. It shows live fields only if supplied; absent Minecraft metrics remain unavailable. The existing HUD still has no live game adapter feed.
+
+Remaining hard blockers:
+- No Cargo verification, no actual XCFramework, no Minecraft 1.26.71.01 Tick/Render hooks, no concrete Game Adapter, no live HUD/F3 telemetry, no renderer-connected culling, no guest HUD/render APIs.
+- The community Store UI is source-integrated but requires an actual signed catalogue URL/public key to be provisioned and embedded into the next host IPA.
+- Host IPA updater downloads and verifies artifact but does not silently install; user completes install via SideStore.
+- SDK Mock Host simulates contracts only; it does not execute WASM or prove Minecraft callbacks.
+
+Build/test freeze remains active. No Cargo command, compile/build, tests, CI, XCFramework generation, IPA packaging/signing, installation or device validation was performed in this checkpoint.
