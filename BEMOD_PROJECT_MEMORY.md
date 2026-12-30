@@ -1241,3 +1241,31 @@ Latest source checkpoint: `b8123975d692d4520aaefa7f36b0f7b725839e37` (bounded re
 - No Swift build, Rust/Cargo command, tests, CLI, Mock Host, CI, IPA packaging, signing, install, or device validation was run in this checkpoint.
 - Cargo.lock, transitive license inventory, Rust compile/link, XCFramework, Package.swift/Xcode linking, Swift bridge/typed host imports, live quarantine integration, trust-store secure anchoring, update health rollback integration, .bedatapack application, and target Minecraft binary/Game Adapter evidence remain open.
 - The user's conditional build authorization remains inactive until all known blockers are resolved and source review is complete. Do not run build/tests/Cargo/CLI/CI/IPA/sign/install/device validation prematurely.
+
+
+## 2026-12-30 latest parallel integration checkpoint
+
+Implementation repo: `370kanato/Bedrock-iOS-ModLauncher`
+Branch: `feature/bemod-settings-files-optimization-20261229`
+Latest source commit at this checkpoint: `b78bafd599416474c920b384a0252e8a96b334bc`
+
+### New source implementation
+- Rust Wasmi ABI v1 now admits exactly one built-in diagnostic import: `bemod.log(ptr,len)->i32`. It validates non-negative pointer/length, reads only from exported guest memory after bounds checking, caps each record at 4 KiB, per-instance calls at 128, aggregate input at 64 KiB, and the retained queue at 32 records/16 KiB. Unknown imports remain rejected. C ABI now exposes log polling and a distinct missing-export status.
+- Added Rust source tests for a successful log import and out-of-bounds guest memory; no Rust tests were run.
+- Added `BeModWasmRuntimeBridge.swift`: Swift bridge protocol, conditional native C ABI implementation under `BEMOD_WASM_RUNTIME_LINKED`, session lifecycle, ABI identity check, explicit start/stop, log draining, and destroy/call serialization. This is not linked to the app: XCFramework is not built, no Cargo.lock, and no app build setting enables the native bridge condition.
+- Added `BeModRuntimeIsolationStore.invoke` and wired every Swift session callback through exact identity + desired/running/quarantine gate. It records attributed WASM traps/timeouts and transient host errors. Source tests added for repeated traps, quarantine preventing subsequent callbacks, and identity gating. Not executed.
+- Added `BeModUpdateHealthCoordinator` with candidate activation, all required health checks, rollback on failure, and pre-host-startup recovery. Connected it to `InstallableModPackageUpdateCoordinator.installAndActivateWithHealth`, which restores previous activation and removes only candidate packages newly owned by that transaction. Regression test source added. Not executed. Concrete app/host updater and startup callsite still not wired.
+- Added `BeModDataPackageApplicationCoordinator`, trusted build-specific adapter protocol, exact fingerprint gate, durable application receipts (validated/compatible/staged/applied/active/failed), and rollback handling. Fake-adapter tests added. No concrete Minecraft resource adapter exists; keep .bedatapack DATA ONLY.
+- Prior Library feasibility report for Minecraft 1.26.71 identifies IPA archive hash `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`, bundle ID `com.mojang.minecraftpe`, arm64, and main executable Mach-O UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`. It is static analysis only; original IPA bytes and extracted executable SHA-256 are not in Library. Added `docs/MINECRAFT_1_26_71_BINARY_EVIDENCE.md`; do not confuse IPA archive hash with executable hash and do not invent offsets/symbols/layout/thread/lifetime evidence.
+
+### Remaining gates
+- Cargo.lock and transitive license inventory; Rust compilation and iOS XCFramework; actual Package.swift/app target linking and `BEMOD_WASM_RUNTIME_LINKED` build setting.
+- Permission-bearing Host API imports, typed ABI contract, guest input/output buffers, live Swift host dispatcher, and real app integration.
+- App-linked runtime invocation and UI recovery with restart/device proof.
+- Concrete host updater + startup recovery callsites; secure Keychain anchoring/anti-rollback; configured release feed/channel.
+- Concrete Minecraft resource adapter for .bedatapack.
+- Exact target IPA bytes or freshly supplied binary, executable and __TEXT hashes, symbols/instruction proof, object layout/lifetime/thread contract and reversible Game Adapter tests.
+- Full source/static review still required.
+
+### Validation boundary
+No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, install, or device validation was run. All added tests are source only. The user's conditional build permission remains inactive until implementation blockers and source review are complete.
