@@ -293,3 +293,11 @@ Engineering branch: `feature/bemod-foundation-integration-20261230`
 - Updated engineering audit: \`Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md\`.
 - Still not implemented: concrete Minecraft 1.26.71.01 adapter, proven Tick/Render hook points, per-entity pre-draw callback, and live Entity Culling. Existing dispatcher/HUD/WASM path is prepared but cannot receive real game data without the verified adapter.
 - The original source-first freeze remains active. No syntax checks, tests, builds, CI, Cargo verification, XCFramework generation, IPA packaging/signing, installation, or device validation was performed. All newly added regression tests remain unexecuted.
+
+
+## a-Shell Capstone compatibility follow-up (2026-12-30)
+
+- User successfully downloaded `trace_minecraft_direct_callers.py` and its shared lifecycle helper into `~/Documents/Tools/`; execution reached Python import, then failed because the a-Shell environment does not have the third-party `capstone` module (`ModuleNotFoundError`). The output JSON was zero bytes and is not analysis evidence.
+- Updated the engineering script to make Capstone optional. When unavailable, it falls back to the repository's bounded ARM64 partial decoder, preserves raw instruction bytes/words, and marks register read/write annotations unavailable. This allows direct `BL` callsite discovery without requiring a Capstone wheel in a-Shell, while explicitly lowering the decoder confidence.
+- Engineering commit: `51d9658abe6350e65682123839561a4755800a36`.
+- Next user-side step: download the updated script from the branch and rerun the same command. Do not treat the fallback output as full disassembly; any decisive caller needs raw-word/independent decode review. No build/test/Cargo/XCFramework work was performed.
