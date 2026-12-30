@@ -1,6 +1,6 @@
 # BeMod iOS Minecraft project memory
 
-Last updated: 2026-12-28 (JST)
+Last updated: 2026-12-30 (JST)
 
 ## Purpose
 Build BeMod, an iOS Minecraft Bedrock MOD loader/manager for iPhone, with a built-in Mod Menu and a path toward user-installable third-party MOD packages. The long-term goal is a distributable, beginner-friendly tool and SDK, not just a one-off test IPA.
@@ -1705,3 +1705,13 @@ The user supplied a detailed Manus static-analysis report for the exact Minecraf
 - User's build/test freeze remains active: no build/test/CI/Cargo/XCFramework/IPA package/sign/install/device validation until all source-side blockers and checks are complete.
 
 Provenance: the findings above are from the user's supplied Manus report and are not independently recomputed in this chat.
+
+
+## Session update (2026-12-30, registry/dispatcher source follow-up)
+- Re-read current branch `feature/bemod-foundation-integration-20261230` source for `BeModGameAdapterRegistry.swift`, `BeModGameEventDispatcher.swift`, and their focused tests.
+- Corrected a stale audit statement: adapter-owned methods are not called while holding the registry state `NSCondition` lock. The registry takes an in-flight lease, releases the state lock, invokes adapter code, then releases the lease; lifecycle transitions stop new leases and wait for current leases before teardown.
+- The lifecycle `transitionLock` is held while serializing activate/deactivate transitions. A narrower contract gap remains: explicitly define whether adapter lifecycle methods may wait on callbacks that reenter registry lifecycle operations. Current callback contract forbids callback blocking/reentrancy, but lifecycle-method behavior is not separately stated.
+- Dispatcher source ordering is coherent at the source level: generation invalidation and pending-event clearing precede handler unregistration; queued WASM work runs on a serial worker queue; stop-all is enqueued behind earlier worker work. Native adapter callback-drain semantics remain unproven.
+- Focused tests exist for registry lock release and partial handler-registration rollback, but were not executed.
+- No source code changed and no build, test, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation was run. The build/test freeze remains active.
+- Implementation audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.md`, section 9 (branch `feature/bemod-foundation-integration-20261230`).
