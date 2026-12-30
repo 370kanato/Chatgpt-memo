@@ -86,3 +86,12 @@ These are source-only changes; the workflow has not been run.
 - Complete .bedatapack adapter design and exact game resource activation evidence.
 - Continue source-only SDK and package contract review.
 - Maintain the build/test freeze until all identified blockers are resolved.
+
+
+## 2026-12-30 follow-up — exact factory window and expanded analyzer
+
+The Library's `minecraft-factory-window.json` and its follow-up PDF were re-read. The evidence confirms that `0x10001e410` is a distinct function spanning `[0x10001e410, 0x10001e628)`; `0x10001e468` invokes the runtime erased-callable target loaded from `mCreateGame` internal state. The logical type is `std::move_only_function<std::unique_ptr<IMinecraftGame> ()>`, but the concrete target and complete hidden-result ABI remain unknown. Do not attribute this call to `startApp`; `startApp` ends at `0x10001e410` and separately performs the game object's unresolved vtable +0xf8 dispatch at `0x10001e3fc`.
+
+Added `Tools/disassemble_macho_functions.py` (commit `fc048cde40228d24411307fe5e5146620ce10966`) to report bounded containing-function windows for selected VAs using `LC_FUNCTION_STARTS`. Updated the one-shot IPA report to run this over the factory and cleanup helpers, queue constructor/destructor helpers, `enqueueForMainThread:`, `getMainThreadQueue`, and shutdown helper (commit `47141a4bc846818d219ab6bdbf8af0d6626352dc`). Updated engineering status in commit `69eb34045067dc4e692ce7155f8559ffcea01890`.
+
+This expanded analyzer has not yet been run on the IPA. Build/test/CI/compile/sign/package/install/device-validation freeze remains active.
