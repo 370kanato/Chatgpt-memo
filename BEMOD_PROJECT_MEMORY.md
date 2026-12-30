@@ -1316,3 +1316,26 @@ Latest source head: `4dc9beecc22bb2be11fa8a8c791a914b26053026`
 - Permission-bearing Host APIs, guest buffers, app startup callsite for recovery gate, concrete .bedatapack adapter, Game Adapter hook/layout/thread/lifetime/reversibility proof remain.
 - Host IPA/app update install/sign backend and secure Keychain anti-rollback anchor remain.
 - No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, installation or device validation was run. Conditional build authorization remains inactive.
+
+
+## 2026-12-30 final parallel pass checkpoint
+
+Implementation repo: `370kanato/Bedrock-iOS-ModLauncher`
+Branch: `feature/bemod-settings-files-optimization-20261229`
+Current source head: `be2d47c33257658298cf97e1a47ff82a4d3508a3`
+
+### Latest additions
+- Added mandatory `BeModHostStartupRecoveryGate` and required it in `BeModWasmModRuntimeManager`. Before the first MOD instance is created, the gate passes any pending update record to a component-aware restore callback. If restoration fails, the gate stays closed. Tests were added for gate ordering and retry behavior; not run.
+- Added `BeModWasmModRuntimeManager` to own one active session per MOD ID, explicit start/stop, bounded log drain, and pruning after quarantine. Session teardown persists ready/discovered transitions. Package rejection disables that identity; quarantine/failed states are never reset by ordinary teardown.
+- Runtime ABI v2 is now linked conditionally through SwiftPM: Package.swift detects the generated `Runtime/BeModWasmRuntime/dist/BeModWasmRuntime.xcframework`, adds the binary target for iOS, and enables `BEMOD_WASM_RUNTIME_LINKED`. Added `include/module.modulemap`. The XCFramework itself is not generated yet.
+- Main executable export inspection added: `MachOFrameworkInspector.inspectExecutableExports` reads LC_SYMTAB and dyld export trie for all arm64 slices, returns common exported symbol names, caps evidence symbols at 100,000, and exposes count/names in `bedrock-ipa-inspect` JSON. It does not infer addresses, layouts or safe hooks.
+- Update health now has a startup barrier; signed MOD update path includes feed verification, bounded download, compatibility/package/permission preflight, deferred sequence commit, and health-gated activation/rollback.
+- .bedatapack application remains behind a trusted adapter evidence gate and receipt orchestration; no concrete Minecraft resource adapter exists.
+
+### Unresolved blockers
+- Cargo.lock and transitive license inventory; build Rust for arm64 iOS/simulator; generate and link XCFramework; compile/link the Swift bridge and verify app target integration.
+- Full permission-bearing Host API imports and guest buffers; actual injected host startup must instantiate the runtime manager with a real component-aware restore callback.
+- Secure Keychain anti-rollback anchoring and actual app/IPA updater/sign/install backend.
+- Concrete .bedatapack resource pack adapter and actual Minecraft resource activation.
+- Exact original Minecraft 1.26.71 IPA bytes. Library has the static analysis PDF only. It reports archive hash `9a99ef6b7aa00eb98c988038715330026cb03413652ca7dfab4261014cac4654`, bundle ID `com.mojang.minecraftpe`, version `1.26.71`, arm64, Mach-O UUID `2420A368-8C38-342D-BB29-73DDDF3B0D73`, and 3,689 exported symbols; it does not supply the original IPA bytes or extracted executable SHA-256. IPA archive hash is not executable hash. Exact IPA upload is required to complete binary evidence and any Game Adapter.
+- No Swift/Rust compiler, Cargo, tests, CLI, Mock Host, CI, XCFramework, IPA packaging, signing, installation or device validation has been run. All new tests are source only. Conditional build permission remains inactive until all blockers are resolved and source review is complete.
