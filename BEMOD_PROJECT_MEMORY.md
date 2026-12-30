@@ -2159,3 +2159,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 08:39 JST — revised noon schedule
 - 08:39–09:15 event/stop race audit; 09:15–10:00 fingerprint/tamper review; 10:00–10:40 XAL decision; 10:40–11:30 UI/package/recovery audit; 11:30–12:00 Phase 4 gate and project status closeout.
 - 3 h 21 min remain. A source-audit closeout may be possible; validated IPA remains blocked by actual SideStore-signed fingerprint comparison, exact-build XAL callback evidence, and the user's build/test freeze. No original app/worlds changes.
+
+
+## XAL primary-source confirmation — 2026-12-31
+- Microsoft's official Xbox Live mobile sign-in example constructs XAL redirectUri as ms-xal- + clientId + ://auth and requires Partner Center game Client ID/Title ID/Sandbox; its audience is Managed Partners. A made-up alternate scheme is not a valid fix without an authorized client registration. https://github.com/MicrosoftDocs/xbox-live-docs/blob/docs/xbox-live-docs-pr/get-started/add-signin-code/live-getting-xsapi-to-sign-in.md
+- Apple's custom URL scheme docs say duplicate registrations have undefined target app behavior: https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app
+- BeMod coexistence needs an authorized alternate XAL client/redirect or exact-build evidence of internal callback capture. Neither is available. Do not change identity/scheme or overwrite original.
