@@ -1534,3 +1534,11 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Added small-relative method-pointer diagnostics to `Tools/inspect_minecraft_ipa.py`: signed relative offset, field address, computed target, indirect flag, indirect-slot file offset and raw word, decoded slot pointer, and resolved address. Source-only commit: `dcf83503bfa76d2bd36e4bd138ea6720f91446bb`.
 - Next step: user runs this exact revision on the same IPA and shares compact diagnostic output for the first several entries of `minecraftpeViewController`, `GameControllerHandler_apple`, or `DocumentManager_iOS`. Fix pointer interpretation only after reviewing raw evidence.
 - No build, test, CI, Cargo compile, XCFramework, IPA packaging/signing, installation, or device validation occurred. Conditional build freeze remains in force.
+
+
+## 2026-12-30 — selector indirection diagnosis and correction
+- User ran inspector commit `dcf83503bfa76d2bd36e4bd138ea6720f91446bb` on the exact Minecraft 1.26.71 IPA and supplied diagnostics for `DocumentManager_iOS`, `GameControllerHandler_apple`, and `minecraftpeViewController`.
+- Sample selector relative targets (for example `0x11212bf38`, `0x112127188`, and `0x1121271b0`) fall within the previously mapped `__DATA,__objc_selrefs` VM range. The parser treated these pointer slots as direct NUL-terminated strings, explaining the garbled output. Do not treat prior selector strings as valid.
+- Updated `Tools/inspect_minecraft_ipa.py` to detect relative selector targets inside `__objc_selrefs` and dereference the chained pointer slot before reading the string. Source commit: `28676a419731ebd09aa8440e560fb5a491568b6f`.
+- Updated project records: `docs/ENGINEERING_STATUS.md` commit `754c9d2e6aad2227564e6b77badec4dfb3947e7a`; `docs/FOUNDATION_FREEZE_CHECKLIST.md` commit `ec115b42dacdcaf7d640037e98cd4f6ace0f4afa`.
+- Next user action: run the exact `28676a4` inspector against the same IPA and share readable selectors plus diagnostics/errors. This correction is source-only and unvalidated. No builds/tests/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation. Build freeze remains active.
