@@ -1991,3 +1991,13 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Apple warns custom-scheme delivery is undefined when multiple apps register the same scheme. Registering the same XAL scheme in original Minecraft and a separate BeMod app could collide for OS-routed callbacks. SISU/XAL references indicate the redirect may be handled inside the sign-in WebView, but exact Minecraft 1.26.71 callback implementation is not yet established. Do not conclude either that changing Bundle ID necessarily breaks XAL or that sharing the scheme is safe.
 - P0 identity/auth gate remains unresolved. No identity/plist change, signing, install, or authentication test. Preserve original app and worlds.
 - Roadmap updated with detailed finding. Phase 4 remains OPEN; Phase 5 freeze remains in force.
+
+
+## 2026-12-31 native MOD partial-enable rollback hardening
+- Source audit found Bootstrap called `unload()` immediately when an MOD's `enable()` callback returned an error. A partially completed enable could leave hooks/resources installed.
+- Fixed `bi_activate_record()` to call `disable()` before `unload()` on every failed enable attempt. Documented that ABI `disable()` must be idempotent and safe after a partial/failed enable.
+- Commits: Bootstrap `df997bf1b9b1519197ba81452adaa060789d142a`; ABI contract `75e67181194555c906d5e0fba6170186f7aae7d9`; roadmap `ce6287302b518c6e599868c46f723515541ff8fe`.
+- No tests/build/CI/Cargo/XCFramework/IPA/sign/install/device validation were run. Add explicit failure-path coverage in Phase 5 after Phase 4 exit.
+- User has authorized choosing whichever install identity strategy is technically viable. Original Minecraft app and worlds must still be preserved; same-ID replacement remains prohibited without proven backup/restore.
+- Exact post-injection/re-sign executable identity binding and XAL callback routing remain unresolved. Keep game APIs fail-closed; do not switch to version-only identity.
+- Phase 4 remains OPEN; Phase 5 remains frozen; no final IPA exists.
