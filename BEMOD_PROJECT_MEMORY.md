@@ -1936,3 +1936,15 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Native MOD frameworks now require valid, bounded `MinimumOSVersion` metadata no higher than the target device iOS 27.2.1.
 - Added tests for device/simulator platform, missing platform metadata, and malformed/too-new minimum OS values. Not run.
 - Commits: `bbd12ab7c4599e36704431de5aa952c07754e1e3`, `36889bb076f3664db9dc725e80816b5bd9cd0c37`, `7dff62ad3638e2e294cac8666847a61c3affdab5`, `073bd8ed5aa9e0550cafb50bc9cb4041d50d1828`, `7985001633f56e34cc796ff4aa6a37baf7a2fdcc`, `692209f5be7f0c88358dff5e5529c8ddbea29a43`.
+
+
+## Critical P0 blocker — same bundle ID would replace original Minecraft
+
+- Current packager checks for and preserves `CFBundleIdentifier=com.mojang.minecraftpe`. `BeModHostGameFingerprintProvider` also hard-requires that ID. A separate IPA filename is not a separate installed app.
+- Apple states that a bundle ID uniquely identifies one app throughout the system: https://developer.apple.com/help/glossary/bundle-id/
+- Do not sign/install the current same-ID output over the original Minecraft. This conflicts with the user's P0 requirement to preserve original app and worlds.
+- Required next decision: audit a separate BeMod bundle ID while preserving the exact original Minecraft executable fingerprint separately from the host container ID. Inspect application-identifier, keychain groups, App Groups, URL schemes, Xbox/Microsoft login, data container, and world import/export/restore. Merely changing Info.plist is not enough.
+- Replacement is not authorized unless the user explicitly changes the preservation requirement and a full world/app backup+restore path is demonstrated.
+- Added `Tools/summarize_ipa_identity.py` and `Tools/tests/test_summarize_ipa_identity.py`. The helper prints one compact JSON line with bundle/version, URL schemes, CodeDirectory Team ID, and selected entitlements while streaming the large executable rather than extracting it. Not run.
+- Commits: helper `d456324a5e3f4a5990da881c6b38371421296468`; bounded output `0609261d22eaeb3aeee545a54a9e9e26cb7ee3b2`; tests `f930952aaaf198d9c23e3a27626c79d33d8a5d2c`; executable guard `b172e55bfdc19e5b23a32772167ebe73cf34509d`.
+- Phase 4 stays open. No signing, installation, or device validation.
