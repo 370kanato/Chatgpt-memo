@@ -47,3 +47,16 @@ Additional evidence:
 - `.cxx_destruct` shows atomic reference-count handling for `mPickingCallback`, helper cleanup of `mMainQueue` and `_dialogResultStrings`, and destruction of `_platform` / `_minecraftGame`. Several vector-cleanup instructions are still undecoded.
 
 This maps more of the native lifecycle and highlights candidate systems (factory, main queue, input handlers, display link), but none is yet a safe public MOD API. Thread affinity, exact callback contracts, and runtime ordering remain unproven. No build/test/CI/compile/sign/package/install/device validation was performed.
+
+## Focused next-pass plan: factory, main queue, and dispatch contracts (2026-12-30)
+
+Prioritized static work to avoid broad low-yield scanning:
+1. `mCreateGame` (ivar object offset 32, size 64): recover exact type encoding and all references; trace initialization, captures, invocation, and destruction. Do not call or hook it until C++ type, target, ABI, ownership, and lifetime are proven.
+2. `mMainQueue` (offset 184, size 616): trace constructor/destructor and every reference to its ivar offset. Resolve concrete type and queue/thread semantics from callsites, RTTI, vtables, or symbols. The constructor call's size argument 1024 alone proves neither type nor thread contract.
+3. `startApp` indirect dispatch at `0x10001e3fc`: perform backward register reaching-definition analysis, resolve receiver/vtable provenance, compute slot `+248`, and identify target implementation. Require ABI, receiver type, lifecycle phase, and thread evidence before considering a hook.
+
+Evidence format required: instruction VA + raw word, register reaching definitions, ivar type/offset, vtable address/slot, candidate target, confidence, and unresolved assumptions. Reject paths where a register is overwritten before load or where pointer/fixup provenance is not validated.
+
+Current limitation: the latest report provides lifecycle windows and ivar cross-references but not the IPA binary or complete cross-reference/call-graph data. The IPA is on the user's iPhone; assistant-side progress can continue on existing evidence and source/docs, but cannot honestly claim new binary callsite resolution until a fresh report with the necessary windows is supplied.
+
+Build/test/sign/package/install/device-validation freeze remains active. Continue static analysis and design only. Safety constraints remain: no raw C++/STL/vtable/unowned callback to WASM; invalidate game pointers on shutdown/restart; fail closed unless exact IPA fingerprint and lifecycle state match.
