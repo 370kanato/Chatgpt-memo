@@ -14,7 +14,8 @@ Deliver an iPhone Minecraft Bedrock MOD loader where people can install/manage M
 - `ModMenuOverlay.swift`: Bootstrap-installed overlay now triggers enabled WASM package startup after package recovery and when foregrounded; stops live sessions on background; exposes runtime status to Settings; stops active packages before permission revocation, removal, or disable.
 - `ModMenuView.swift` / `ModMenuPresentation.swift`: package next-launch enable/disable control and Settings runtime availability status.
 - `BeModHostGameFingerprintProvider.swift`: obtains exact running Minecraft bundle identity, Mach-O architectures/arm64 UUIDs, and streaming SHA-256. Executable inspection is off the main thread; the fingerprint is now required by the composition root.
-- `BeModGameAdapterRegistry.swift`: defines exact-build evidence-verified adapter registration, safe callback contract, Tick/Render callback surfaces, and copied read-only player/world/entity snapshots using generation-checked opaque handles. Registry exposes no capability unless a verifier-approved adapter is registered and activated.
+- `BeModGameAdapterRegistry.swift`: defines exact-build evidence-verified adapter registration, safe game/render thread contracts, bounded snapshot-read contracts, Tick/Render callback surfaces, and validated copied read-only player/world/entity snapshots using generation-checked opaque handles. Registry exposes no capability unless a verifier-approved adapter is registered and activated.
+- `BeModGameEventDispatcher.swift`: coalesces Tick/Render events on a serial worker queue, snapshots only when authorized MODs need them, sends bounded JSON through ABI v3, and invokes optional guest callbacks only while the read grant remains valid. Teardown drains queued callbacks before stopping instances.
 - `BeModWasmHostAPIRegistry.swift`: central per-API permission metadata. Current admitted API is only `bemod.logging@1.0.0`, which is permission-free.
 - `Bootstrap.c` / `BIModAPI.h`: native Bootstrap's `get_game_version` now returns only the explicit `BeModMinecraftVersion` Info.plist key; absent/invalid value returns NULL.
 - `tools/prepare_minecraft_ipa_dual.py`: optional `--minecraft-version X.Y.Z[.W]` writes the explicit key; omitting it removes the key so target matching fails closed.
@@ -36,7 +37,7 @@ No build, compile, test, CI, Cargo build/test, XCFramework generation, IPA packa
 ## Next priorities
 1. Finish Rust/Swift permission-aware host import ABI, with tests; keep unknown imports rejected.
 2. Produce and commit a real Cargo.lock from the pinned Rust toolchain, then generate and link iOS/simulator XCFramework after the source-completion gate.
-3. Add real host fingerprint evidence ingestion and an adapter evidence verifier backed by checked-in artifacts.
+3. Add real adapter evidence ingestion and a verifier backed by checked-in artifacts; implement the concrete exact-build Minecraft adapter.
 4. Continue reverse engineering only the exact Minecraft game lifecycle callsites needed for the adapter, then implement the first narrow Tick + read-only player/world snapshots with proven thread/lifetime contracts.
 5. Add real rendering/HUD and entity-culling capabilities only after their game-thread/render-thread contracts are proven.
 6. Complete rollback implementation and static security/lifecycle review before the build freeze lifts.
