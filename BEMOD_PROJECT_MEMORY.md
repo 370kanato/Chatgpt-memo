@@ -1378,3 +1378,11 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Fixed by receiving the eighth field as `_reserved`. Source-only commit: `56de359db7c11b38e0b633fa30dbd50f22fe03e4` on `feature/bemod-settings-files-optimization-20261229`.
 - This correction has not yet been executed on-device. Next step: download the script from commit `56de359db7c11b38e0b633fa30dbd50f22fe03e4` and rerun the same IPA inspection command. Do not interpret the IPA until a valid report is produced.
 - No build, tests, signing, packaging, install, or device validation of the BeMod app was performed; build authorization remains gated on resolving all project blockers.
+
+
+## 2026-12-30 IPA inspection succeeded
+
+- User reran the inspector after the Mach-O header unpacking fix and supplied the end of a successful JSON report. The report contains a large exported-symbol list (including WebRTC logging template symbols) and Mach-O load-command records; the inspector reached normal report output rather than the previous unpacking exception.
+- The visible excerpt does not include the report's leading metadata (IPA SHA-256, bundle identifier/version, executable and arm64-slice hashes, UUID, or __TEXT hash). Do not treat any values from the older feasibility PDF as verified for this current IPA. Request/extract the compact metadata section from the generated JSON before comparing target binaries.
+- The export list is evidence of exported symbol names only. It does not establish private function semantics, signatures, object layouts, safe hook points, or a usable game API. Continue fail-closed: no game hooks or adapter activation from symbol-name matches alone.
+- Inspector source fix is commit `56de359db7c11b38e0b633fa30dbd50f22fe03e4`; user has now demonstrated successful execution on the IPA. This is validation of the read-only inspection script only, not a BeMod app build or device validation.
