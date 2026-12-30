@@ -1470,3 +1470,13 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Potentially relevant selectors/ivar names include `getMinecraftGame`, `_minecraftGame`, `mCreateGame`, `queueToGameThread:`, `setLevel:`, `gameControllerHandler`, and `resourcePath`; these are investigation leads only. Objective-C method-name strings are global and are not by themselves proof of receiver class, signature, accessibility, or safe invocation. The output shown did not include a full method-type/class-reference mapping.
 - Next: inspect complete `__objc_methtype` strings and use pointer/reference metadata to associate candidate selectors with their declaring classes and ivar types. Specifically determine whether `getMinecraftGame` / `queueToGameThread:` belong to app-owned bridge classes and what exact signatures/ownership/thread semantics apply. Do not invoke these APIs or enable hooks based on names alone.
 - No BeMod app build/test/CI, Cargo/XCFramework, IPA packaging/signing/install, or device validation was performed. GitHub engineering status and freeze checklist are updated separately.
+
+
+## 2026-12-30 — Full Objective-C class-name and method-type output reviewed
+
+- User supplied the complete extracted `__objc_classname` list (246 strings) and `__objc_methtype` list (15 strings) from the exact Minecraft 1.26.71 IPA.
+- App/Bedrock-looking names include `minecraftpeViewControllerImpl`, `minecraftpeAppDelegate`, `minecraftpeAppDelegateBase`, `minecraftpeViewController`, `minecraftpeViewControllerBase`, `BedrockExtensions`, `ApplicationInit_Apple`, `DocumentManager_iOS`, `GameControllerHandler_apple`, and `KeyboardAndMouseHandler_apple`. The same list includes UIKit protocols/classes and third-party Braze/ABK SDK symbols; do not assume all names are Minecraft-owned.
+- The method-type section contains 15 generic encodings, including `v16@0:8`, `v24@0:8@16`, `v32@0:8@16@24`, `B16@0:8`, and block/pointer forms. They are not mapped to selectors/classes in the current report.
+- Candidate selectors/ivars previously found (`getMinecraftGame`, `_minecraftGame`, `mCreateGame`, `queueToGameThread:`, `setLevel:`) remain unverified investigation leads. No class ownership, exact signature association, object lifetime, thread contract, or safe rollback semantics have been proven.
+- Next: implement a bounded Objective-C metadata cross-reference parser for class/protocol/method/ivar records, with explicit handling of arm64 chained fixups and relative method lists; never treat unresolved encoded pointers as raw file offsets. Keep game hooks fail-closed.
+- No BeMod build/test/CI, Cargo/XCFramework, IPA packaging/signing/install, or device validation was performed.
