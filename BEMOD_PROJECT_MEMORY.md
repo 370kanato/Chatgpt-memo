@@ -1929,3 +1929,10 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Added a second test proving cross-thread `deactivate()` returns `false` promptly during adapter activation instead of blocking. Host suspension retries adapter teardown asynchronously after the active transition ends.
 - Updated the adapter protocol comment to prohibit lifecycle methods synchronously waiting for work that reenters registry lifecycle APIs.
 - Commits: `673af07e66d3add396325a1d566661ee5a578695`, `acda1db36a111925f531cf6ac4d0957e3c678900`. Tests not run.
+
+
+### Framework device-platform and deployment-target gate
+- Packager now parses Mach-O platform load commands and requires device iOS platform 2 for Bootstrap, ModMenu, and native MOD frameworks. arm64 simulator platform 7 and missing platform metadata fail closed.
+- Native MOD frameworks now require valid, bounded `MinimumOSVersion` metadata no higher than the target device iOS 27.2.1.
+- Added tests for device/simulator platform, missing platform metadata, and malformed/too-new minimum OS values. Not run.
+- Commits: `bbd12ab7c4599e36704431de5aa952c07754e1e3`, `36889bb076f3664db9dc725e80816b5bd9cd0c37`, `7dff62ad3638e2e294cac8666847a61c3affdab5`, `073bd8ed5aa9e0550cafb50bc9cb4041d50d1828`, `7985001633f56e34cc796ff4aa6a37baf7a2fdcc`, `692209f5be7f0c88358dff5e5529c8ddbea29a43`.
