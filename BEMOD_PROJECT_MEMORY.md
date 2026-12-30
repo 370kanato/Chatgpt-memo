@@ -2214,3 +2214,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 08:50 JST — Mod Menu final source pass
 - Async menu preparation keeps Bootstrap snapshot copying on main (required for borrowed C pointers) and moves framework discovery, manifest parsing and activation/marker reads off-main; duplicate opens are gated. Update rollback stop/restart moved off-main. Selection marker test fixtures use exact Bootstrap filename. Commits 0cc7db71c4cc95ee0195ac92c997d2ceda8f01dc and f0e3079f4466af01475d4da95174db4cec98aa50.
 - No compile/test/UI validation; remaining after source audit exit.
+
+
+## 2026-12-31 08:51 JST — queued event revoke regression
+- Strengthened permission-revoke race test: emit a second tick while the first guest export is blocked; after revocation stops the session, the queued/coalesced event must drain without a second guest callback. Commit 1d12f2bf843df60dfab6298d4662de5bc89765bf. Unexecuted.
