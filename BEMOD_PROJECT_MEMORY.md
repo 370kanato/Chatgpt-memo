@@ -2171,3 +2171,10 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Found dual-file crash window: activation-order.txt is written before activation.json, but Bootstrap consumes the order file directly. Added Documents/BedrockIOSMods/bootstrap-selection-pending.txt before both writes; Bootstrap skips native MODs while marker exists; ModMenu reconstructs order from durable root JSON and removes marker. Marker remains on any failed rollback, preserving fail-closed behavior. Bootstrap still processes native startup-pending recovery before selection-pending state.
 - Added tests for both crash windows and symlink marker rejection. Source commits: 70c77c64606bb3cf73bb911843696b37f4b4cbae, 433ec1faf924ea544d8e8be8a61f3f47e9f5b58a, 6e402e00f50635f0e4bf83ff9f0031fbe566ad8a, 8a1eb34d17596cf4e78b10b4ee45f061d5dd6eaa, 2540a463cc3ddc1d0eefbe977815db5c59cbeae3, 121e93a31646e5619cb04931b6e270c1559d89ff, 5f426b893cd8088cb083e9eb196ac00452098979, 8ca9c7909e6f3a223926d712b7b63a76e7b2e30a, f1d7f0f13c7e110f92d7a2fa57266d996121a393.
 - No tests/build/compiler/device validation run; user freeze remains in force. The source mitigation is not yet proven on device.
+
+
+## 2026-12-31 — permission-revocation event race regression
+- Added `testPermissionRevocationWaitsForInFlightGuestEventBeforeDestroyingSession` to `BeModWasmModRuntimeManagerTests.swift`.
+- The test starts a WASM session with game-snapshot permission, blocks an in-flight guest event, requests coordinator-level permission revocation, asserts revocation cannot report completion before the event exits, then checks session destruction, durable permission denial, and disabled activation.
+- Commit: 0ca7f2b9f727a600c980b2fe45d3b31ce9b7123c.
+- Source-only; test/build not run. It supplements existing stop, stopAll/start, replacement-start, and permission-store-write-failure coverage. Phase 4 remains open and Phase 5 build/test/IPA freeze remains unchanged.
