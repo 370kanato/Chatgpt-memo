@@ -1953,3 +1953,10 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ### Identity-summary test discovery correction
 - Moved tests to `tools/tests/test_summarize_ipa_identity.py` so existing Python unittest discovery will find them; helper remains at `Tools/summarize_ipa_identity.py`. Not run.
 - Commits: `0da9a56d1c0e05461b88b83957f0444e399a7c6f`, `7c5b51a083334c7f9930503fd158e1d99ca12ec7`.
+
+
+## Exact-build identity after injection/signing
+- The packager may insert Bootstrap's `LC_LOAD_DYLIB` into Minecraft's main executable; SideStore signing later rewrites the embedded code-signature blob. Both change the full-file SHA-256 from the pristine source IPA.
+- `BeModHostGameFingerprintProvider` currently hashes the entire running executable. No game adapter is registered and the default evidence verifier denies all adapters, so Tick/Render/game APIs remain unavailable.
+- Before enabling game APIs, implement a signature-independent identity binding the original source executable hash and UUID/version to the exact BeMod patch transformation. Never weaken to version-only matching.
+- This is a Phase 1/2 blocker for game API support, not WASM-only MOD execution.
