@@ -1671,3 +1671,37 @@ The full windows for 0x100022418 and 0x1000227e4 were captured. The former conta
 - Next: disassemble a representative spread of 0x23a7c callsites (sampled across the 0x1052b...–0x10530... address range, plus known caller 0x10001e644), resolve their containing function boundaries, and compare argument setup and post-call use. Only then classify the manager's role.
 - Direct-BL xref scan remains incomplete for indirect calls, tail branches, data pointers, and runtime thread identity. No safe Tick/Render hook is established.
 - Static analysis only; build/test freeze remains active.
+
+
+## 2026-12-30 — Manus exact-IPA adapter analysis update
+
+The user supplied a detailed Manus static-analysis report for the exact Minecraft Bedrock iOS 1.26.71.01 executable:
+- SHA-256: `a3fd046fb9eceec2efe52414d66eba75e6692304bcae0baf2ed1fcfbd0acd1f2`
+- Mach-O UUID: `2420A368-8C38-342D-BB29-73DDDF3B0D73`
+- arm64, preferred image base `0x100000000`; report is static-only, with no runtime debugger/thread trace.
+
+### Critical correction
+- The earlier interpretation of `0x10001e3fc` as an `IMinecraftGame` virtual call was wrong. It loads ivar offset cell `0x11212dadc = 0x18`, so receiver is `_platform = self+0x18` and the call is AppPlatform_apple vtable byte offset `+0xf8`. Never use it as a game Tick/Render hook.
+- `_minecraftGame = self+0x10`; `getMinecraftGame` body `0x10001d5dc` returns a borrowed pointer only. Do not retain, own, cache across callbacks, or expose to WASM.
+- `mCreateGame = self+0x20`; `mMainQueue = self+0xb8`.
+- `shutdownApp` body `0x10001e2c8` clears platform/game fields before destruction. Invalidate any BeMod-side state at shutdown entry, before object destruction.
+
+### Frame/queue evidence
+- `drawFrame` body `0x10001d05c` drains `mMainQueue` using `try_dequeue` at `0x100023524`, then invokes a dequeued callback at `0x10001d104` through callable vtable byte offset `+0x30`.
+- `enqueueForMainThread:` body `0x10001e628` reaches queue producer reserve path `0x100022418`.
+- This identifies a reported frame-side callback drain, not a proven UIKit-main-thread contract, game-thread scheduler, Tick callback, safe Render hook, or reentrancy/lifetime guarantee. Do not hook `drawFrame` or run MOD code there yet. The queue is not to be treated as a game-thread scheduler.
+
+### Still unresolved
+- Actual `pthread_create` callsites and start routine.
+- Concrete implementation VAs/callers for `MinecraftGame::update/_update/onTick`.
+- Concrete C++ Render path/callers for `startFrame/updateGraphics/endFrame`.
+- How the factory result is published to `self+0x10`, and the exact safe lifecycle/thread boundary.
+- No concrete Minecraft 1.26.71.01 adapter is ready. Keep Tick/Render/player/world/entity/F3 live APIs and entity draw suppression fail-closed.
+
+### Work performed from this report
+- Updated main repo `docs/MINECRAFT_1_26_71_BINARY_EVIDENCE.md` (commit `e1f374ee46cc5e3dd2f08f5075782808e757ccf9`).
+- Updated `docs/BEMOD_FOUNDATION_COMPLETION_PLAN.md` (commit `a415536b054b46868ed5aba07bee3fc348b52f5d`).
+- Next analysis is intentionally narrow: find actual pthread_create callsites/start routine, trace to update/onTick; resolve C++ frame callers; trace game pointer publication and shutdown invalidation. Stop broad BLR frequency scans and unrelated queue analysis.
+- User's build/test freeze remains active: no build/test/CI/Cargo/XCFramework/IPA package/sign/install/device validation until all source-side blockers and checks are complete.
+
+Provenance: the findings above are from the user's supplied Manus report and are not independently recomputed in this chat.
