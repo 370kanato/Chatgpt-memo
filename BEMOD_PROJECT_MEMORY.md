@@ -1948,3 +1948,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - Added `Tools/summarize_ipa_identity.py` and `Tools/tests/test_summarize_ipa_identity.py`. The helper prints one compact JSON line with bundle/version, URL schemes, CodeDirectory Team ID, and selected entitlements while streaming the large executable rather than extracting it. Not run.
 - Commits: helper `d456324a5e3f4a5990da881c6b38371421296468`; bounded output `0609261d22eaeb3aeee545a54a9e9e26cb7ee3b2`; tests `f930952aaaf198d9c23e3a27626c79d33d8a5d2c`; executable guard `b172e55bfdc19e5b23a32772167ebe73cf34509d`.
 - Phase 4 stays open. No signing, installation, or device validation.
+
+
+### Identity-summary test discovery correction
+- Moved tests to `tools/tests/test_summarize_ipa_identity.py` so existing Python unittest discovery will find them; helper remains at `Tools/summarize_ipa_identity.py`. Not run.
+- Commits: `0da9a56d1c0e05461b88b83957f0444e399a7c6f`, `7c5b51a083334c7f9930503fd158e1d99ca12ec7`.
