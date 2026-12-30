@@ -1661,3 +1661,13 @@ The full windows for 0x100022418 and 0x1000227e4 were captured. The former conta
 - Combined with the direct caller at 0x10001e644, this is stronger evidence for a concurrent work-item/node management subsystem than the earlier isolated helper windows. However, producer vs consumer role, callback invocation meaning, queue-drain site, game-thread identity, and lifetime/teardown guarantees remain unproven. Do not label this as the Tick or Render queue and do not hook it yet.
 - Next static-only step: enumerate direct BL xrefs to 0x100023a7c and 0x100022b4c; inspect any additional callers and the function tail; then trace the atomic +80 structure's readers/writers and indirect calls to identify the actual drain/invocation path and its thread boundary. Decode remaining raw words before assigning exact field semantics.
 - No source builds, tests, CI, Cargo, XCFramework, IPA packaging/signing, installation, or device validation were performed. Build/test freeze remains active.
+
+
+## 2026-12-30 — Xrefs for 0x100023a7c / 0x100022b4c
+
+- User ran the direct-BL xref scanner on the exact Minecraft 1.26.71.01 executable.
+- Target 0x100023a7c has 85 direct BL immediate callsites, all reported in __TEXT,__text. This broad fan-in makes it more likely to be a shared generic manager/registration primitive than a function dedicated to one Tick or Render event. It does not prove that interpretation; caller contexts are needed.
+- Target 0x100022b4c has exactly one direct BL xref, at 0x100023e2c, inside 0x100023a7c. This supports treating it as a cleanup/release helper used by the 0x23a7c slow/teardown path, not as a separate event-dispatch entry point.
+- Next: disassemble a representative spread of 0x23a7c callsites (sampled across the 0x1052b...–0x10530... address range, plus known caller 0x10001e644), resolve their containing function boundaries, and compare argument setup and post-call use. Only then classify the manager's role.
+- Direct-BL xref scan remains incomplete for indirect calls, tail branches, data pointers, and runtime thread identity. No safe Tick/Render hook is established.
+- Static analysis only; build/test freeze remains active.
