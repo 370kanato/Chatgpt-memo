@@ -1480,3 +1480,11 @@ Latest source commit at this checkpoint: `c4f0c7a0190fef1aaf79125c2a7af6341e1b4d
 - Candidate selectors/ivars previously found (`getMinecraftGame`, `_minecraftGame`, `mCreateGame`, `queueToGameThread:`, `setLevel:`) remain unverified investigation leads. No class ownership, exact signature association, object lifetime, thread contract, or safe rollback semantics have been proven.
 - Next: implement a bounded Objective-C metadata cross-reference parser for class/protocol/method/ivar records, with explicit handling of arm64 chained fixups and relative method lists; never treat unresolved encoded pointers as raw file offsets. Keep game hooks fail-closed.
 - No BeMod build/test/CI, Cargo/XCFramework, IPA packaging/signing/install, or device validation was performed.
+
+
+## 2026-12-30 — Objective-C section-map inspector extended
+
+- After reviewing the complete class-name/method-type output, updated `Tools/inspect_minecraft_ipa.py` on `feature/bemod-settings-files-optimization-20261229` (commit `2062f39fa92fa738ca8fc05a75224ed772af51d6`, blob `8af6a149dbe840dba123d4a543ddfbfd7d6a5d1c`).
+- New JSON fields: `mach_o.objc_sections` (all Objective-C section descriptors with VM address/size/file offset/alignment/relocation count/flags) and `mach_o.dyld_chained_fixups` (payload file offset/size when `LC_DYLD_CHAINED_FIXUPS` is present, with bounds validation).
+- This deliberately does not decode chained pointers or assume raw pointer values are file offsets. It is preparatory evidence for selecting a correct arm64 pointer-resolution strategy; no selector-to-class association or callable API is established.
+- Next user-side step: fetch the updated script and rerun the read-only inspection on the existing IPA, then share compact output for `objc_sections` and `dyld_chained_fixups`. No BeMod build/test/CI/Cargo/XCFramework/IPA packaging/signing/install/device validation was run.
