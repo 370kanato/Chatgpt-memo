@@ -61,3 +61,20 @@ Updated `Tools/disassemble_minecraft_lifecycle.py` to parse `LC_FUNCTION_STARTS`
 The updated lifecycle analyzer has not yet been run against the IPA. The next evidence needed is one refreshed one-shot report using the current runner, which downloads the latest dependencies before execution. Then inspect whether `startApp` and the separate `0x10001e410` function each exactly match an `LC_FUNCTION_STARTS` entry and capture the correct function boundaries. Continue code/data reference tracing for the `_dispatch_async` slot with register liveness; import binding alone is not a callsite.
 
 No build, compile, tests, CI, Cargo, XCFramework, IPA packaging/signing, install, or device validation was performed. Build/test freeze remains active.
+
+
+## Additional static tooling work: ivar names and getter function
+
+A further gap was found: the IPA inspector extracted Objective-C class and method metadata but only recorded the class's `ivar_list` pointer; it did not decode ivar entries. The ARM64 code loads compiler-emitted ivar-offset globals, so names and concrete offset values are needed to tie those loads to declared fields without guessing.
+
+Committed:
+- `9c93dff55ff7f4d1841e631541d1941096458fed`: decode bounded Objective-C ivar records, including name, type encoding, offset-storage address, offset value, size and alignment.
+- `5492d65d888e5828e9687e03d8cd561bea3132d2`: include `getMinecraftGame` in lifecycle disassembly targets.
+- `a195c1b40dfeb068cad27cbb40c433dbbc5c7688`: expose a selector override in the one-shot runner and update its limitations to reflect `LC_FUNCTION_STARTS`.
+
+The runner will refresh all analyzer dependencies before the next execution. The next report should provide:
+1. Whether `startApp`, `shutdownApp`, `getMinecraftGame`, `.cxx_construct` and `.cxx_destruct` exactly match native function-start entries.
+2. Their native function boundaries from `LC_FUNCTION_STARTS`.
+3. The Objective-C ivar names and offsets needed to resolve the global ivar-offset loads in the lifecycle code.
+
+These source changes have not been run against the IPA yet. No build/test/CI/compile/sign/package/install/device validation was performed. The build/test freeze remains active.
