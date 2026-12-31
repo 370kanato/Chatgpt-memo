@@ -2298,3 +2298,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:16 JST — package journal recovery before restart
 - Import/update failure handlers now explicitly call InstallableModPackageUpdateCoordinator.recoverIfNeeded with permission store before restarting previous selection. The host startup gate alone did not recover this package journal. Update recovery reconstructs stores on detached worker; if cleanup/recovery fails, restart is suppressed and combined error surfaced. Commits 4a00bd287a3b9abbf76f3b29a20e8ba92c9d6c81, a94e0c7a23edd71a868661311e9aa78c345a4093, 84fa8b82050900cf53db0328c5647a5a0b2e399b. Unexecuted.
+
+
+## 2026-12-31 09:18 JST — canonical fingerprint schema versioning
+- Added explicit canonical fingerprint schema version 1. Packager writes `BeModCanonicalExecutableFingerprintVersion=1` with canonical SHA-256; runtime rejects missing/unknown versions. Python and Swift tests assert metadata/version. Commits b748dd47b8d5afdd6f04dcbaad162fb5a7bed30f, da965471c4f50f8768b1922986587afe87b0b44a, a6bfeb2a727c7155884b4b7887eaecd11db3717e, 4d80dbbdd65f2c683e2410ae9759a841c343d485, 8ab143823595e2880b8d90ad5cf1eef2b64c1482. Unexecuted.
+- Exact SideStore-signed pair still required to prove post-sign stability.
