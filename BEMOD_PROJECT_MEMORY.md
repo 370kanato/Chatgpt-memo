@@ -2290,3 +2290,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:12 JST — inactive identity cleanup regression
 - Added coordinator test proving stopLiveSessionPreservingActivation clears desiredEnabled for stale/inactive identity while preserving package activation selection. Commits b83d258d37bc8df3ff815c6291d51a0dbc278209 and f22fafabc042538d64911f98141ad115c5d77ee2. Unexecuted.
+
+
+## 2026-12-31 09:14 JST — identity cleanup errors surfaced
+- stopLiveSessionPreservingActivation now propagates isolation-store reconciliation failures rather than swallowing them. Import/update replacement aborts if cleanup cannot persist; update rollback best-effort cleanup preserves original error. Coordinator test updated. Commits 403c0c9f0431fdf54ff58f78b97c2901d59b28b6, a6fc5a8488f5157037667c2ffbd0ba7d86ee8807, dd5eba5d1e70bb0fc8ddff25982619ff62158339. Unexecuted.
