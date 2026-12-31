@@ -2320,3 +2320,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:21 JST — detached update capture
 - Freeze validated pinned-key map into immutable let before detached update task to avoid mutable-local capture. Commit d111a124dd457bea61b8acd9f463d01a5c1b1f36. No compiler run.
+
+
+## 2026-12-31 09:24 JST — signed network workflows off UI actor
+- Moved signed release-feed checks/trust-store reads/package scans, community catalogue signature verification/sequence persistence, community artifact downloads and host IPA download/verification into detached utility tasks. Immutable pinned-key maps cross the task boundary; UIKit/Bundle values sampled before handoff. Commits 05e479adf5e0c0e0ace20293efc1b49e7af43b9c, 17fe2ff7daf53360be3c45ba3500dd599d6c70ce, 65be10708470bc2363f72624c9047d6b8929238f, 607ffab37b075f7c9df494b90767752bcd06bda0. Unexecuted.
