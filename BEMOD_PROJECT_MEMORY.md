@@ -2255,3 +2255,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 08:59 JST — XAL report priority
 - Report now sorts authentication-session/callback evidence ahead of generic openURL strings and retains bounded output; tests cover priority. Commits 3849f6f3ae666658123ae463e435f7e60c87b1d4, 39bea364fce2d6ff0429fbe15817fbc3355406ec, 72766c0c0cf5825e0e44de75ec4a0253cf2bf4cc.
 - Still only static triage, not callback-path proof.
+
+
+## 2026-12-31 09:00 JST — XAL report import path
+- Fixed report script import to resolve the shared Mach-O parser from lowercase tools/ while report lives in Tools/. Commit f3fbba4362721c673f80764f3ef61e92a8d5688c. No Python tests run.
