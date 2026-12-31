@@ -2267,3 +2267,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:02 JST — exact marker path alignment
 - Swift marker URL now uses NSHomeDirectory()/Documents/BedrockIOSMods, matching Bootstrap.c getenv("HOME") path exactly. Commit bd18a55e64e1ad2ce267441e81ba9b3846e5bd9d. Runtime path check still needed after freeze.
+
+
+## 2026-12-31 09:03 JST — SHA-256 performance
+- Found the dependency-free SHA256Hasher appended every byte individually; hashing the hundreds-of-MB Minecraft executable would be unnecessarily slow. Apple targets now use optimized incremental CryptoKit SHA256; fallback retained for non-CryptoKit platforms. Existing vector/incremental/file tests remain unrun. Commit e8e8808917d2091f3c0b05dbbad0222148c68353.
+- Device timing/memory profiling still required after freeze.
