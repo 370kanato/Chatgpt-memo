@@ -2286,3 +2286,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 09:10 JST — package identity cleanup
 - Found inactive package disable/remove after suspension could leave isolation records desiredEnabled=true, leaking exact identity slots. Disable/remove now clear records even with no live session; fallback store cleanup when composition is absent. Import/update stop previous identity before replacing bytes while preserving activation; failure rollback restarts prior selection through composition startup-recovery gate. Commits 5dd8512ee434fe843f2d2cb7e74071d730e2323b, 4fd45977b9dcc73a8b2dc634fb299ffe327a0658, 9f5462db8cd689bfcef9a0c4347211b4db3d8bd7, 5c3e44e2669f9bc09c091186d5d24b8146256b1e.
 - No tests/build run; import/update rollback and inactive removal tests remain post-freeze.
+
+
+## 2026-12-31 09:12 JST — inactive identity cleanup regression
+- Added coordinator test proving stopLiveSessionPreservingActivation clears desiredEnabled for stale/inactive identity while preserving package activation selection. Commits b83d258d37bc8df3ff815c6291d51a0dbc278209 and f22fafabc042538d64911f98141ad115c5d77ee2. Unexecuted.
