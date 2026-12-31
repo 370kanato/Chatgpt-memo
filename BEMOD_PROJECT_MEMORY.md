@@ -2263,3 +2263,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:01 JST — XAL report test import
 - Fixed the test module's import path to uppercase Tools/ (separate from lowercase tools/). Commit 9483776fa3e08634c5ae637e64c6428928fa5547. Tests not run.
+
+
+## 2026-12-31 09:02 JST — exact marker path alignment
+- Swift marker URL now uses NSHomeDirectory()/Documents/BedrockIOSMods, matching Bootstrap.c getenv("HOME") path exactly. Commit bd18a55e64e1ad2ce267441e81ba9b3846e5bd9d. Runtime path check still needed after freeze.
