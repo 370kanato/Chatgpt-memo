@@ -2312,3 +2312,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 - 10:55–11:35: SwiftUI callback/UI I/O, package management, transaction recovery, native selection and WASM crash recovery final audit.
 - 11:35–12:00: Phase 4 gate, source-side blocker list, roadmap/memo handoff.
 - Forecast: source audit closure and regression suite preparation are plausible by noon if no new blocker appears. A verified final IPA is not responsibly promised by noon because build/test remains frozen until Phase 4 exits and exact signed-pair/XAL evidence is outstanding. No intermediate/diagnostic IPA will be misrepresented as final.
+
+
+## 2026-12-31 09:20 JST — signed MOD update pipeline off UI actor
+- Moved feed verification, package scan, stop, download/install, synchronous health checks, journal recovery and rollback restart into one detached user-initiated task. Previously synchronous package/archive work ran after async awaits in a SwiftUI callback and could block the main actor. UIKit lifecycle flags are sampled before handoff. Commit 20c4f2dc3f1e2a6cbf40eb86bf9975715466cfeb. No tests/build; concurrency and UI responsiveness need post-freeze verification.
