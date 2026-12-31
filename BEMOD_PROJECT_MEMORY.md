@@ -2277,3 +2277,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 09:05 JST — WASM process-crash recovery
 - Found stale `.running` isolation records after process death: a fresh manager previously accepted only `.ready`/`.starting`, preventing restart after kill during/after on_start. Added isolation-store recovery to reconcile stale `.starting`/`.running`/`.stopping` to `.ready` or `.discovered` per desiredEnabled, preserve quarantines, and run once per fresh manager before first session. Tests cover enabled/disabled/quarantined states, idempotence and manager restart. Commits c2a6ed49ffa22a35c2b7893c953f7e8ed9131a39, 966a851db4000d119c1e2462a4983574dcd8f3c8, 3cef6e326ff05294fed4e5be422aa98ab1c38937, 87421d928b4873eb030489051926c68eda005257.
 - No tests run; device kill/relaunch validation remains after freeze.
+
+
+## 2026-12-31 09:08 JST — canonical fingerprint strictness
+- Python packager and Swift runtime hashers now require LC_CODE_SIGNATURE cmdsize exactly 16 bytes, rejecting oversized/ambiguous command payloads. Matching malformed-command tests added. Commits c30da8f619ccaae350f5862b4fa0e01c4e840f62, 2c591684f94082e25f6649a2eb8f9c16145250dc, 2d0d925fff0c86163ef48cf8d9e6b633ab09964a, 8c26cdfdcaaacfd2f01a6128dfd58b83ae1714b3. Unexecuted.
