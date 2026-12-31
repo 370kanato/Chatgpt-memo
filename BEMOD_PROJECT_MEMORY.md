@@ -2316,3 +2316,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:20 JST — signed MOD update pipeline off UI actor
 - Moved feed verification, package scan, stop, download/install, synchronous health checks, journal recovery and rollback restart into one detached user-initiated task. Previously synchronous package/archive work ran after async awaits in a SwiftUI callback and could block the main actor. UIKit lifecycle flags are sampled before handoff. Commit 20c4f2dc3f1e2a6cbf40eb86bf9975715466cfeb. No tests/build; concurrency and UI responsiveness need post-freeze verification.
+
+
+## 2026-12-31 09:21 JST — detached update capture
+- Freeze validated pinned-key map into immutable let before detached update task to avoid mutable-local capture. Commit d111a124dd457bea61b8acd9f463d01a5c1b1f36. No compiler run.
