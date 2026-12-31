@@ -2303,3 +2303,12 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 09:18 JST — canonical fingerprint schema versioning
 - Added explicit canonical fingerprint schema version 1. Packager writes `BeModCanonicalExecutableFingerprintVersion=1` with canonical SHA-256; runtime rejects missing/unknown versions. Python and Swift tests assert metadata/version. Commits b748dd47b8d5afdd6f04dcbaad162fb5a7bed30f, da965471c4f50f8768b1922986587afe87b0b44a, a6bfeb2a727c7155884b4b7887eaecd11db3717e, 4d80dbbdd65f2c683e2410ae9759a841c343d485, 8ab143823595e2880b8d90ad5cf1eef2b64c1482. Unexecuted.
 - Exact SideStore-signed pair still required to prove post-sign stability.
+
+
+## 2026-12-31 noon closeout roadmap (checkpoint 09:18 JST)
+- 09:18–09:45: permission/event/stop race and lifecycle lock-order audit.
+- 09:45–10:25: signed fingerprint canonicalization parity, schema version and tamper test-vector review.
+- 10:25–10:55: XAL callback path analysis from user's static report if supplied; no app identity change without evidence.
+- 10:55–11:35: SwiftUI callback/UI I/O, package management, transaction recovery, native selection and WASM crash recovery final audit.
+- 11:35–12:00: Phase 4 gate, source-side blocker list, roadmap/memo handoff.
+- Forecast: source audit closure and regression suite preparation are plausible by noon if no new blocker appears. A verified final IPA is not responsibly promised by noon because build/test remains frozen until Phase 4 exits and exact signed-pair/XAL evidence is outstanding. No intermediate/diagnostic IPA will be misrepresented as final.
