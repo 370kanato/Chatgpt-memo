@@ -2332,3 +2332,9 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:31 JST — XAL report extractor fix
 - Corrected double-escaped printable-ASCII regex in `ipa_xal_callback_report.py` that truncated/omitted strings. Expanded probes for ASWebAuthenticationSession/Safari APIs, XAL web event hooks, URL dispatch selectors and Microsoft XAL keychain access-group/SecItem APIs. Added NUL-separated string regression test. Commits e1d1c9af651d361c613aabd85a239f98b6e97bec, 27123ee929fdade5f1db64c91f799861286c3b17, 6f66f14f9547381d6ddb4113db30bd3872abccb2. Unexecuted; static report still not runtime proof.
+
+
+## 2026-12-31 09:33 JST — XAL coexistence evidence refined
+- Apple documents that ASWebAuthenticationSession sends the callback only to the calling session even when multiple apps register the same custom scheme: https://developer.apple.com/documentation/authenticationservices/aswebauthenticationsession. Thus duplicate `ms-xal-...` is safe if this is Minecraft 1.26.71's actual XAL path.
+- Microsoft XAL iOS setup docs specify registering `ms-xal-<clientId>` and Keychain Sharing group `com.microsoft.xal`; XAL sign-in docs expose `XalPlatformWebSetEventHandler`. Exact Xal.framework browser/callback implementation and post-SideStore keychain entitlement remain separate unresolved checks. Decrypted source IPA has no embedded entitlements, which does not establish installed app entitlements.
+- Keep original Minecraft app/worlds untouched; prefer separate BeMod Bundle ID. No XAL completion claim until exact report and signed entitlement evidence are reviewed.
