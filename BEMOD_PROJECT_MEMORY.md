@@ -2281,3 +2281,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:08 JST — canonical fingerprint strictness
 - Python packager and Swift runtime hashers now require LC_CODE_SIGNATURE cmdsize exactly 16 bytes, rejecting oversized/ambiguous command payloads. Matching malformed-command tests added. Commits c30da8f619ccaae350f5862b4fa0e01c4e840f62, 2c591684f94082e25f6649a2eb8f9c16145250dc, 2d0d925fff0c86163ef48cf8d9e6b633ab09964a, 8c26cdfdcaaacfd2f01a6128dfd58b83ae1714b3. Unexecuted.
+
+
+## 2026-12-31 09:10 JST — package identity cleanup
+- Found inactive package disable/remove after suspension could leave isolation records desiredEnabled=true, leaking exact identity slots. Disable/remove now clear records even with no live session; fallback store cleanup when composition is absent. Import/update stop previous identity before replacing bytes while preserving activation; failure rollback restarts prior selection through composition startup-recovery gate. Commits 5dd8512ee434fe843f2d2cb7e74071d730e2323b, 4fd45977b9dcc73a8b2dc634fb299ffe327a0658, 9f5462db8cd689bfcef9a0c4347211b4db3d8bd7, 5c3e44e2669f9bc09c091186d5d24b8146256b1e.
+- No tests/build run; import/update rollback and inactive removal tests remain post-freeze.
