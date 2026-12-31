@@ -2328,3 +2328,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:28 JST — atomic stopped identity normalization
 - Added `markAllStoppedAndDisabled(forMODID:)`: after synchronous teardown, atomically disable every exact identity for a MOD ID, normalize stale running/stopping/ready states to discovered, preserve failed/quarantined. Wired into stop/revoke/update-preserving stop and UI fallbacks. Tests cover idempotence, quarantine, stale state and activation preservation. Commits 1947283813b7d4f11a46ef1e2b53c9f13e112682, ce93fb3ada28efa80e1e306f46dac452324f091c, 11f15acbaaef86c46aa07c079ce13bc7c47584fe, baab64117eefc4b36b7d4beb44a54b399944262d, 5d8b1975a2b1c69e1b3a5bb61c50765b791c8e8a. Unexecuted.
+
+
+## 2026-12-31 09:31 JST — XAL report extractor fix
+- Corrected double-escaped printable-ASCII regex in `ipa_xal_callback_report.py` that truncated/omitted strings. Expanded probes for ASWebAuthenticationSession/Safari APIs, XAL web event hooks, URL dispatch selectors and Microsoft XAL keychain access-group/SecItem APIs. Added NUL-separated string regression test. Commits e1d1c9af651d361c613aabd85a239f98b6e97bec, 27123ee929fdade5f1db64c91f799861286c3b17, 6f66f14f9547381d6ddb4113db30bd3872abccb2. Unexecuted; static report still not runtime proof.
