@@ -2272,3 +2272,8 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 ## 2026-12-31 09:03 JST — SHA-256 performance
 - Found the dependency-free SHA256Hasher appended every byte individually; hashing the hundreds-of-MB Minecraft executable would be unnecessarily slow. Apple targets now use optimized incremental CryptoKit SHA256; fallback retained for non-CryptoKit platforms. Existing vector/incremental/file tests remain unrun. Commit e8e8808917d2091f3c0b05dbbad0222148c68353.
 - Device timing/memory profiling still required after freeze.
+
+
+## 2026-12-31 09:05 JST — WASM process-crash recovery
+- Found stale `.running` isolation records after process death: a fresh manager previously accepted only `.ready`/`.starting`, preventing restart after kill during/after on_start. Added isolation-store recovery to reconcile stale `.starting`/`.running`/`.stopping` to `.ready` or `.discovered` per desiredEnabled, preserve quarantines, and run once per fresh manager before first session. Tests cover enabled/disabled/quarantined states, idempotence and manager restart. Commits c2a6ed49ffa22a35c2b7893c953f7e8ed9131a39, 966a851db4000d119c1e2462a4983574dcd8f3c8, 3cef6e326ff05294fed4e5be422aa98ab1c38937, 87421d928b4873eb030489051926c68eda005257.
+- No tests run; device kill/relaunch validation remains after freeze.
