@@ -2294,3 +2294,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:14 JST — identity cleanup errors surfaced
 - stopLiveSessionPreservingActivation now propagates isolation-store reconciliation failures rather than swallowing them. Import/update replacement aborts if cleanup cannot persist; update rollback best-effort cleanup preserves original error. Coordinator test updated. Commits 403c0c9f0431fdf54ff58f78b97c2901d59b28b6, a6fc5a8488f5157037667c2ffbd0ba7d86ee8807, dd5eba5d1e70bb0fc8ddff25982619ff62158339. Unexecuted.
+
+
+## 2026-12-31 09:16 JST — package journal recovery before restart
+- Import/update failure handlers now explicitly call InstallableModPackageUpdateCoordinator.recoverIfNeeded with permission store before restarting previous selection. The host startup gate alone did not recover this package journal. Update recovery reconstructs stores on detached worker; if cleanup/recovery fails, restart is suppressed and combined error surfaced. Commits 4a00bd287a3b9abbf76f3b29a20e8ba92c9d6c81, a94e0c7a23edd71a868661311e9aa78c345a4093, 84fa8b82050900cf53db0328c5647a5a0b2e399b. Unexecuted.
