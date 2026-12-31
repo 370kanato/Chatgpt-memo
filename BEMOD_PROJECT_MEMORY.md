@@ -2259,3 +2259,7 @@ Static audit: `Docs/analysis/2026-12-30-parallel-runtime-game-integration-audit.
 
 ## 2026-12-31 09:00 JST — XAL report import path
 - Fixed report script import to resolve the shared Mach-O parser from lowercase tools/ while report lives in Tools/. Commit f3fbba4362721c673f80764f3ef61e92a8d5688c. No Python tests run.
+
+
+## 2026-12-31 09:01 JST — XAL report test import
+- Fixed the test module's import path to uppercase Tools/ (separate from lowercase tools/). Commit 9483776fa3e08634c5ae637e64c6428928fa5547. Tests not run.
